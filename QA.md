@@ -77,3 +77,14 @@ Fixes that got it there:
 - Hero still was captured at CSS 1440×900 (displayed at 744×986 in the dossier); adequate at the rendered size, not a 4K plate.
 - Canvas-baked microtext in instrument plates is intentionally decorative and very small; semantic info is in DOM copy.
 - Reduced-motion inside the `<img>` schematic SVG: Chromium does not propagate the media query into an image document; the schematic's loops are slow/low-amplitude. Page-level motion still honours the preference. (Optional fix: inline the SVG when reduced motion is on.)
+
+## GitHub Pages deployment — 2026-12-14
+
+- **Repo:** <https://github.com/canfengplaeir/aether> (public, default branch `main`, topics: threejs, webgpu, tsl, generative-art, science-fiction, design-fiction, vite, github-pages, web-design)
+- **Workflow:** `.github/workflows/deploy.yml` — `actions/checkout@v4` → `setup-node@v4` (Node 22) → `npm ci` → `npm run build` → `configure-pages@v5` → `upload-pages-artifact@v3` → `deploy-pages@v4`.
+- **Run:** [49314910418](https://github.com/canfengplaeir/aether/actions/runs/49314910418) — build 20s, deploy 8s, **success**. Pages source = GitHub Actions.
+- **Live URL:** <https://canfengplaeir.github.io/aether/>
+- **Subpath handling:** workflow sets `GITHUB_ACTIONS=true` + `GITHUB_REPOSITORY=canfengplaeir/aether`; `vite.config.js` computes `base: '/aether/'`. Vite rewrote HTML asset links, CSS, JS chunks, favicon, manifest and OG image to `/aether/...`; the manifest uses relative `./` URLs. Verified in a local `/aether/` mock server before pushing.
+- **Live browser check** (Chromium 158): page title, booted/allReady, all three 3D backends **webgpu**, six images loaded, schematic 1000px natural width, dossier still 744px, CSS/manifest/canonical from `/aether/`, zero console logs/errors after hero → grid → standard → dossier. HTTPS active; `https_enforced: true`.
+- **Live assets:** `GET /aether/` 200, entry JS/CSS 200, `aether-mark.svg` 200, `og.jpg` 200 (130,594 bytes), `site.webmanifest` 200, `helios-schematic.svg` 200.
+- Note: GitHub's actions runner logs a Node 20 deprecation annotation for the current official action versions; the workflow still completes successfully and does not affect the deployed site.

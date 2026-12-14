@@ -74,6 +74,7 @@ The repo is a standard Vite project at its root. Pushing to `main` triggers [`.g
 - **Pages setup:** repository Pages source is set to **GitHub Actions**. If you fork/rename, enable Pages → Source: GitHub Actions and update the absolute `og:image` / canonical URLs in `index.html`.
 - **OG image:** [https://canfengplaeir.github.io/aether/og.jpg](https://canfengplaeir.github.io/aether/og.jpg) (1200×630).
 - The workflow only needs the default `GITHUB_TOKEN`; no secrets or external services are required.
+- **First deployment:** workflow run [49314910418](https://github.com/canfengplaeir/aether/actions/runs/49314910418) succeeded; the live URL was loaded in Chromium with all three WebGPU backends active, all assets resolving under `/aether/`, and zero console errors. Details in [QA.md](QA.md#github-pages-deployment--2026-12-14).
 
 ### Controls
 
