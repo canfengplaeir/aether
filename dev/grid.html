@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#050607" />
+  <title>AETHER — Grid scene dev / Sector 01</title>
+  <meta name="description" content="Dev harness for the AETHER stellar relay map — Sector 01, Helios Cluster." />
+  <style>
+    /* — dev-only chrome (the section itself uses the real src/style.css) — */
+    .dev-hud {
+      position: fixed;
+      left: 50%;
+      bottom: 9px;
+      transform: translateX(-50%);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 11px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 999px;
+      background: rgba(5, 7, 8, 0.74);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      font-family: var(--font-mono);
+      font-size: 7px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(234, 232, 225, 0.46);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .dev-hud b { color: rgba(234, 232, 225, 0.82); font-weight: 500; }
+    .dev-hud[hidden] { display: none !important; }
+    .dev-hud .is-live { color: var(--orange-hot); }
+    .dev-hud .dev-hud__sep { opacity: 0.35; }
+    .dev-fatal {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: 16px;
+      z-index: 100;
+      margin: auto;
+      max-width: 720px;
+      padding: 14px 16px;
+      border: 1px solid rgba(255, 90, 46, 0.6);
+      border-radius: 10px;
+      background: rgba(12, 7, 5, 0.96);
+      color: #ffd7c5;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+    .dev-fatal[hidden] { display: none; }
+
+    /* ?bare=1 — strip the editorial overlay, keep only the scene + labels */
+    body.is-bare .grid-section__head,
+    body.is-bare .grid-section__bottom,
+    body.is-bare .grid-section__shade,
+    body.is-bare .dev-hud { display: none !important; }
+    body.is-bare .grid-section { padding: 0 !important; }
+    body.is-bare .grid-section__stage { position: absolute !important; inset: 0 !important; height: auto !important; margin: 0 !important; }
+
+    @media (max-width: 760px) {
+      .dev-hud { bottom: 7px; font-size: 6.2px; gap: 5px; padding: 4px 8px; }
+      .dev-hud #dev-readout { display: none; }
+    }
+     @media (prefers-reduced-motion: reduce) {
+      .grid-label { transition: none !important; }
+    }
+  </style>
+</head>
+<body data-ready="false">
+  <!-- icon sprite (copied from index.html for the grid's arrows / drag glyph) -->
+  <svg class="svg-sprite" aria-hidden="true" width="0" height="0" focusable="false">
+    <symbol id="i-arrow" viewBox="0 0 16 16"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 2.5v19M2.5 12h19M9 5.5l3-3 3 3M9 18.5l3 3 3-3M5.5 9l-3 3 3 3M18.5 9l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+
+  <main>
+    <!-- ───────────── 02 · THE GRID — exact markup from index.html (dev harness) ───────────── -->
+    <section class="grid-section section--ink" id="grid" data-section="grid" data-theme="dark" aria-labelledby="grid-title">
+      <div class="container grid-section__inner">
+        <div class="grid-section__head">
+          <div class="eyebrow eyebrow--light"><span class="eyebrow__no">02</span><span class="eyebrow__line"></span><span class="eyebrow__label">THE GRID</span><span class="eyebrow__end mono">SECTOR 01 / HELIOS CLUSTER</span></div>
+          <h2 class="display grid-section__title" id="grid-title">
+            <span class="line"><span>Everywhere</span></span>
+            <span class="line"><span>the <em>light</em></span></span>
+            <span class="line"><span>reaches.</span></span>
+          </h2>
+          <p class="grid-section__body">Forty-seven star systems. One continuous dawn. From the first relay above Luna to the outer beacons at Nyx, the Aether Grid holds 1,204 nodes in perfect phase.</p>
+        </div>
+
+        <div class="grid-section__stage" id="grid-stage">
+          <canvas id="grid-canvas" role="img" aria-label="Interactive three-dimensional stellar relay map: twelve glowing relay nodes linked by arcing light paths around Helios Prime."></canvas>
+          <div class="grid-section__labels" id="grid-labels"></div>
+        </div>
+
+        <div class="grid-section__bottom">
+          <div class="grid-index">
+            <div class="grid-index__head mono"><span>KEY RELAYS</span><span>STATUS</span></div>
+            <div class="grid-index__rows" id="grid-index-rows">
+              <button class="node-row" type="button" data-node="sol"><span class="node-row__no mono">01</span><span class="node-row__name">SOL <small>Helios Prime</small></span><span class="node-row__meta mono"><i></i>8.6 GW</span><svg class="icon node-row__arrow"><use href="#i-arrow"/></svg></button>
+              <button class="node-row" type="button" data-node="luna"><span class="node-row__no mono">02</span><span class="node-row__name">LUNA <small>Lunar Arc</small></span><span class="node-row__meta mono"><i></i>3.2 GW</span><svg class="icon node-row__arrow"><use href="#i-arrow"/></svg></button>
+              <button class="node-row" type="button" data-node="europa"><span class="node-row__no mono">03</span><span class="node-row__name">EUROPA <small>Europa Deep</small></span><span class="node-row__meta mono"><i></i>4.1 GW</span><svg class="icon node-row__arrow"><use href="#i-arrow"/></svg></button>
+              <button class="node-row" type="button" data-node="titan"><span class="node-row__no mono">04</span><span class="node-row__name">TITAN <small>Titan Reach</small></span><span class="node-row__meta mono"><i></i>3.6 GW</span><svg class="icon node-row__arrow"><use href="#i-arrow"/></svg></button>
+              <button class="node-row" type="button" data-node="nyx"><span class="node-row__no mono">05</span><span class="node-row__name">NYX <small>Nyx Terminus</small></span><span class="node-row__meta mono"><i></i>1.1 GW</span><svg class="icon node-row__arrow"><use href="#i-arrow"/></svg></button>
+            </div>
+          </div>
+
+          <div class="grid-section__side">
+            <dl class="grid-stats">
+              <div><dt class="mono">STAR SYSTEMS LINKED</dt><dd><span>47</span></dd></div>
+              <div><dt class="mono">RELAY NODES IN PHASE</dt><dd><span>1,204</span></dd></div>
+              <div><dt class="mono">MEDIAN PHASE LAG</dt><dd><span>0.3</span><small>ms</small></dd></div>
+            </dl>
+            <div class="grid-section__hud mono">
+              <span class="grid-section__drag"><svg class="icon"><use href="#i-move"/></svg> DRAG TO TRAVERSE</span>
+              <span>12 OF 47 NODES SHOWN / LIVE TOPOLOGY</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="grid-section__shade" aria-hidden="true"></div>
+    </section>
+  </main>
+
+  <!-- dev-only status pill -->
+  <div class="dev-hud" id="dev-hud" aria-hidden="true">
+    <span class="is-live">●</span><b id="dev-backend">INIT</b>
+    <span class="dev-hud__sep">/</span><span id="dev-fps">— FPS</span>
+    <span class="dev-hud__sep">/</span><span id="dev-readout">NO TARGET</span>
+    <span class="dev-hud__sep">/</span><span>GRID DEV</span>
+  </div>
+  <div class="dev-fatal" id="dev-fatal" role="alert" hidden></div>
+
+  <script type="module">
+    import '@fontsource-variable/archivo/standard.css';
+    import '@fontsource-variable/manrope/index.css';
+    import '@fontsource-variable/jetbrains-mono/index.css';
+    import '@fontsource/instrument-serif/400.css';
+    import '@fontsource/instrument-serif/400-italic.css';
+    import '../src/style.css';
+    import { createGridScene } from '../src/scenes/grid.js';
+    import { NETWORK_NODES, FEATURED_NODES } from '../src/data.js';
+
+    const $ = (sel) => document.querySelector(sel);
+    const params = new URLSearchParams(location.search);
+    if (params.has('bare')) document.body.classList.add('is-bare');
+    if (params.get('hud') === '0') $('#dev-hud').hidden = true;
+    if (params.get('reduced') === '1') document.documentElement.dataset.forceReduced = '1';
+
+    const errors = [];
+    window.__errors = errors;
+    window.addEventListener('error', (e) => errors.push(String(e.message || e.error || e)));
+    window.addEventListener('unhandledrejection', (e) => errors.push(String(e.reason || e)));
+
+    const canvas = $('#grid-canvas');
+    const labelsEl = $('#grid-labels');
+    const backendEl = $('#dev-backend');
+    const fpsEl = $('#dev-fps');
+    const readoutEl = $('#dev-readout');
+    const rows = [...document.querySelectorAll('.node-row')];
+    const byId = new Map(NETWORK_NODES.map((n) => [n.id, n]));
+
+    let scene = null;
+    let selectedId = null;
+    let hoverId = null;
+
+    function renderReadout() {
+      const id = hoverId || selectedId;
+      if (!id) {
+        readoutEl.textContent = 'NO TARGET';
+        readoutEl.classList.remove('is-live');
+        return;
+      }
+      const n = byId.get(id);
+      if (!n) return;
+      const no = String(NETWORK_NODES.findIndex((x) => x.id === id) + 1).padStart(2, '0');
+      readoutEl.textContent = `${hoverId ? 'HOVER' : 'LOCK'} ${no} ${n.label} · ${n.role} · ${n.output} · ${n.status}`;
+      readoutEl.classList.add('is-live');
+    }
+
+    function setActiveRow(id) {
+      selectedId = id;
+      for (const row of rows) {
+        const on = row.dataset.node === id;
+        row.classList.toggle('is-active', on);
+        row.setAttribute('aria-pressed', on ? 'true' : 'false');
+      }
+      renderReadout();
+    }
+
+    for (const row of rows) {
+      row.addEventListener('click', () => {
+        const id = row.dataset.node;
+        setActiveRow(id);
+        scene?.focusNode(id);
+      });
+    }
+
+    function fail(err) {
+      console.error('[grid dev]', err);
+      document.body.dataset.ready = 'error';
+      window.__gridError = String(err?.stack || err);
+      const el = $('#dev-fatal');
+      el.hidden = false;
+      el.textContent = 'GRID SCENE ERROR\n' + String(err?.stack || err);
+    }
+
+    try {
+      window.__gridStage = 'creating';
+      scene = await createGridScene(canvas, {
+        labelsEl,
+        reducedMotion: params.get('reduced') === '1' ? true : undefined,
+        onBackend: (b) => {
+          window.__gridStage = 'backend';
+          document.body.dataset.backend = b;
+          backendEl.textContent = b === 'webgpu' ? 'WEBGPU' : 'WEBGL 2';
+        },
+        onReady: () => {
+          window.__gridStage = 'ready';
+          document.body.dataset.ready = 'true';
+          window.__gridReadyAt = performance.now();
+        },
+        onHover: (node) => {
+          hoverId = node ? node.id : null;
+          renderReadout();
+        },
+        onSelect: (node) => {
+          setActiveRow(node.id);
+        },
+        onError: fail,
+      });
+
+      window.__scene = scene;
+      window.__gridDev = {
+        NETWORK_NODES,
+        FEATURED_NODES,
+        state: () => scene.debug.state(),
+        fps: () => scene.debug.fps(),
+        backend: scene.backend,
+        errors,
+      };
+      window.__errors = errors;
+
+      // keep the dev pill's FPS fresh
+      setInterval(() => {
+        try {
+          fpsEl.textContent = `${Math.round(scene.debug.fps())} FPS`;
+        } catch { /* ignore */ }
+      }, 500);
+
+      if (params.get('progress') !== null) {
+        scene.setProgress(Number(params.get('progress')));
+      }
+      if (params.get('focus')) {
+        const id = params.get('focus');
+        setActiveRow(id);
+        scene.focusNode(id);
+      }
+    } catch (err) {
+      fail(err);
+    }
+  </script>
+</body>
+</html>

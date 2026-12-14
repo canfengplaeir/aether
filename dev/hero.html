@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>AETHER — Helios Core 01 / hero scene dev</title>
+  <style>
+    :root {
+      --ink: #050607;
+      --ink-2: #090b0d;
+      --ink-3: #101316;
+      --paper: #eae8e1;
+      --orange: #ff5a2e;
+      --orange-hot: #ff8a4c;
+      --amber: #ffc58a;
+      --teal: #9be8df;
+      --muted: #8d918f;
+      --rule: rgba(255, 255, 255, .13);
+      --mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Mono', monospace;
+      --sans: 'Manrope Variable', 'Segoe UI', system-ui, sans-serif;
+      --display: 'Archivo Variable', 'Arial Narrow', 'Segoe UI', sans-serif;
+      --serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+    }
+    * { box-sizing: border-box; }
+    /* The shared dev server broadcasts Vite's error overlay to every connected page.
+       Hide it here so unrelated in-progress files don't obscure this isolated scene page. */
+    vite-error-overlay { display: none !important; }
+    html, body { margin: 0; background: var(--ink); color: var(--paper); }
+    html { scrollbar-width: none; }
+    body { overflow-x: hidden; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+
+    #hero {
+      position: relative;
+      width: 100%;
+      height: 100svh;
+      min-height: 620px;
+      overflow: hidden;
+      background: #050607;
+      isolation: isolate;
+    }
+    #hero-stage {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+    }
+    #hero-canvas {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+    }
+
+    /* ---------------- overlay ---------------- */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .overlay a, .overlay button { pointer-events: auto; }
+
+    .nav {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 26px clamp(22px, 3.4vw, 46px) 0;
+      z-index: 5;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      color: var(--paper);
+      text-decoration: none;
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: .19em;
+      line-height: 1;
+    }
+    .brand-mark {
+      width: 19px; height: 19px;
+      position: relative;
+      display: inline-block;
+      flex: none;
+    }
+    .brand-mark::before {
+      content: '';
+      position: absolute; inset: 0;
+      border: 1.5px solid var(--paper);
+      border-radius: 50%;
+      opacity: .9;
+    }
+    .brand-mark::after {
+      content: '';
+      position: absolute;
+      left: 50%; top: 50%;
+      width: 6px; height: 6px;
+      margin: -3px 0 0 -3px;
+      border-radius: 50%;
+      background: var(--orange);
+      box-shadow: 0 0 12px 2px rgba(255, 90, 46, .65);
+    }
+    .brand-sub {
+      font-family: var(--mono);
+      font-size: 8.5px;
+      font-weight: 500;
+      letter-spacing: .18em;
+      color: rgba(234, 232, 225, .46);
+      margin-left: 2px;
+      line-height: 1.5;
+      display: none;
+    }
+    .nav-links {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 30px;
+      padding: 11px 27px;
+      border: 1px solid rgba(255, 255, 255, .1);
+      border-radius: 999px;
+      background: rgba(7, 9, 11, .52);
+      -webkit-backdrop-filter: blur(16px) saturate(120%);
+      backdrop-filter: blur(16px) saturate(120%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04), 0 18px 40px -24px rgba(0, 0, 0, .9);
+    }
+    .nav-links a {
+      color: rgba(234, 232, 225, .68);
+      text-decoration: none;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      transition: color .25s ease;
+      white-space: nowrap;
+    }
+    .nav-links a:hover { color: var(--paper); }
+    .nav-right { display: flex; align-items: center; gap: 14px; }
+    .nav-meta {
+      font-family: var(--mono);
+      font-size: 8.5px;
+      letter-spacing: .16em;
+      color: rgba(234, 232, 225, .36);
+      text-transform: uppercase;
+    }
+    .nav-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 11px 17px 11px 19px;
+      border-radius: 999px;
+      background: var(--paper);
+      color: #0a0c0d;
+      text-decoration: none;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      box-shadow: 0 8px 30px -12px rgba(234, 232, 225, .35);
+      transition: background .25s ease, transform .25s ease;
+      white-space: nowrap;
+    }
+    .nav-cta:hover { background: #fff; transform: translateY(-1px); }
+    .nav-cta i { font-style: normal; color: var(--orange); }
+
+    /* ---------------- copy block ---------------- */
+    .hero-copy {
+      position: absolute;
+      left: clamp(24px, 4vw, 60px);
+      bottom: clamp(34px, 5.2vh, 58px);
+      width: min(44vw, 640px);
+      z-index: 3;
+    }
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 clamp(14px, 2.1vh, 22px) 2px;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      font-weight: 500;
+      letter-spacing: .17em;
+      text-transform: uppercase;
+      color: rgba(234, 232, 225, .62);
+      white-space: nowrap;
+    }
+    .eyebrow .pulse {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: var(--orange);
+      box-shadow: 0 0 10px 2px rgba(255, 90, 46, .55);
+      flex: none;
+      animation: pulse 3.4s ease-in-out infinite;
+    }
+    .eyebrow .sep { color: rgba(234, 232, 225, .28); }
+    .eyebrow .live { color: rgba(234, 232, 225, .42); }
+    @keyframes pulse { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
+
+    .hero-h1 {
+      margin: 0;
+      font-family: var(--display);
+      font-weight: 650;
+      font-stretch: 112%;
+      font-size: clamp(58px, 8.15vw, 122px);
+      line-height: .885;
+      letter-spacing: -.043em;
+      color: var(--paper);
+      text-shadow: 0 8px 60px rgba(5, 6, 7, .55);
+    }
+    .hero-h1 .line { display: block; white-space: nowrap; }
+    .hero-h1 .line--serif {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-style: italic;
+      font-size: 1.155em;
+      letter-spacing: -.025em;
+      line-height: .82;
+      margin-top: .045em;
+      margin-left: -.012em;
+      color: var(--paper);
+      font-stretch: 100%;
+    }
+    .hero-h1 .line--serif .dot { color: var(--orange); font-style: italic; }
+    .hero-h1 .line--two { padding-left: .06em; }
+
+    .lede {
+      margin: clamp(16px, 2.6vh, 28px) 0 0 2px;
+      max-width: 37ch;
+      font-family: var(--sans);
+      font-size: clamp(13px, 1.06vw, 15px);
+      font-weight: 400;
+      line-height: 1.63;
+      color: rgba(234, 232, 225, .64);
+      letter-spacing: .005em;
+    }
+    .lede strong { color: rgba(234, 232, 225, .9); font-weight: 500; }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: clamp(16px, 2.4vh, 26px) 0 0 2px;
+    }
+    .btn {
+      appearance: none;
+      border: 0;
+      cursor: pointer;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+      padding: 14px 20px;
+      border-radius: 999px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      transition: transform .25s ease, background .25s ease, color .25s ease, border-color .25s ease;
+      white-space: nowrap;
+    }
+    .btn--primary {
+      background: var(--orange);
+      color: #150704;
+      box-shadow: 0 10px 34px -14px rgba(255, 90, 46, .75), inset 0 1px 0 rgba(255, 255, 255, .25);
+    }
+    .btn--primary:hover { background: #ff6c40; transform: translateY(-1px); }
+    .btn--ghost {
+      background: rgba(8, 10, 12, .38);
+      border: 1px solid rgba(255, 255, 255, .16);
+      color: rgba(234, 232, 225, .82);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+    }
+    .btn--ghost:hover { border-color: rgba(255, 255, 255, .34); color: #fff; transform: translateY(-1px); }
+    .btn svg { width: 10px; height: 10px; flex: none; }
+
+    .chips {
+      list-style: none;
+      margin: clamp(16px, 2.6vh, 28px) 0 0 2px;
+      padding: 14px 0 0;
+      border-top: 1px solid rgba(255, 255, 255, .11);
+      display: flex;
+      gap: 0;
+      max-width: 470px;
+    }
+    .chip {
+      flex: 1;
+      padding-right: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      position: relative;
+    }
+    .chip + .chip { padding-left: 18px; border-left: 1px solid rgba(255, 255, 255, .1); }
+    .chip b {
+      font-family: var(--display);
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: .01em;
+      color: var(--paper);
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+    .chip span {
+      font-family: var(--mono);
+      font-size: 7.5px;
+      font-weight: 500;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: rgba(234, 232, 225, .46);
+      white-space: nowrap;
+    }
+    .footnote {
+      margin: 14px 0 0 2px;
+      font-family: var(--mono);
+      font-size: 8px;
+      letter-spacing: .03em;
+      color: rgba(234, 232, 225, .33);
+    }
+
+    /* ---------------- edge furniture ---------------- */
+    .edge-telemetry {
+      position: absolute;
+      right: 22px;
+      top: 50%;
+      transform: translateY(-50%) rotate(180deg);
+      writing-mode: vertical-rl;
+      font-family: var(--mono);
+      font-size: 8px;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      color: rgba(234, 232, 225, .34);
+      white-space: nowrap;
+      z-index: 3;
+    }
+    .edge-telemetry em { font-style: normal; color: var(--orange); }
+    .scroll-cue {
+      position: absolute;
+      right: clamp(26px, 3.4vw, 48px);
+      bottom: 30px;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--mono);
+      font-size: 8.5px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: rgba(234, 232, 225, .44);
+    }
+    .scroll-cue .track {
+      width: 1px; height: 34px; position: relative; overflow: hidden;
+      background: rgba(255, 255, 255, .14);
+    }
+    .scroll-cue .track::after {
+      content: ''; position: absolute; left: 0; top: -40%; width: 1px; height: 40%;
+      background: var(--amber);
+      animation: cueDrop 2.8s cubic-bezier(.6, 0, .2, 1) infinite;
+    }
+    @keyframes cueDrop { 0% { top: -45%; } 65%, 100% { top: 105%; } }
+    .corner {
+      position: absolute;
+      width: 11px; height: 11px;
+      z-index: 3;
+      opacity: .32;
+    }
+    .corner::before, .corner::after { content: ''; position: absolute; background: var(--paper); }
+    .corner::before { left: 50%; top: 0; width: 1px; height: 100%; }
+    .corner::after { top: 50%; left: 0; height: 1px; width: 100%; }
+    .corner--bl { left: 18px; bottom: 18px; }
+    .corner--br { right: 18px; bottom: 18px; }
+    .corner--tr { right: 18px; top: 86px; }
+
+    /* ---------------- dev hud ---------------- */
+    .dev-hud {
+      position: absolute;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      z-index: 8;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 5px 6px 5px 12px;
+      border: 1px solid rgba(255, 255, 255, .1);
+      border-radius: 999px;
+      background: rgba(5, 7, 8, .62);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      font-family: var(--mono);
+      font-size: 8px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: rgba(234, 232, 225, .5);
+      white-space: nowrap;
+      opacity: .7;
+      transition: opacity .25s ease;
+    }
+    .dev-hud:hover { opacity: 1; }
+    .dev-hud .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 8px rgba(155, 232, 223, .6); }
+    .dev-hud .dot.err { background: var(--orange); }
+    .dev-hud .sep { opacity: .3; }
+    .dev-hud button {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, .13);
+      background: transparent;
+      color: rgba(234, 232, 225, .7);
+      font: inherit;
+      letter-spacing: inherit;
+      text-transform: inherit;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .dev-hud button:hover { color: #fff; border-color: rgba(255, 255, 255, .32); }
+
+    /* ---------------- boot curtain ---------------- */
+    .boot {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      background: #050607;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 34px 44px;
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      color: rgba(234, 232, 225, .42);
+      transition: opacity 1.1s ease .15s, visibility 0s linear 1.3s;
+    }
+    .boot .boot-bar {
+      width: 140px; height: 1px; background: rgba(255, 255, 255, .14); overflow: hidden; position: relative;
+    }
+    .boot .boot-bar::after {
+      content: ''; position: absolute; left: 0; top: 0; height: 1px; width: 40%; background: var(--orange);
+      animation: bootSlide 1.4s ease-in-out infinite;
+    }
+    @keyframes bootSlide { 0% { left: -40%; } 100% { left: 100%; } }
+    body.is-ready .boot { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    /* ---------------- bare mode (?bare=1) ---------------- */
+    body.bare .overlay, body.bare .dev-hud, body.bare .boot { display: none !important; }
+
+    /* ---------------- responsive ---------------- */
+    @media (max-width: 1180px) {
+      .nav-meta { display: none; }
+      .nav-links { gap: 20px; padding: 10px 20px; }
+      .edge-telemetry { display: none; }
+      .hero-copy { width: min(50vw, 560px); }
+    }
+    @media (max-width: 760px) {
+      #hero { min-height: 560px; }
+      .nav { padding: 16px 18px 0; }
+      .nav-links, .nav-cta, .scroll-cue, .corner--tr, .edge-telemetry { display: none; }
+      .brand { font-size: 15px; }
+      .nav-right::after {
+        content: 'MENU';
+        font-family: var(--mono);
+        font-size: 8.5px;
+        letter-spacing: .18em;
+        padding: 9px 13px;
+        border: 1px solid rgba(255, 255, 255, .16);
+        border-radius: 999px;
+        color: rgba(234, 232, 225, .7);
+      }
+      .hero-copy {
+        left: 20px;
+        right: 20px;
+        bottom: 16px;
+        width: auto;
+      }
+      .eyebrow {
+        font-size: 7.6px;
+        letter-spacing: .13em;
+        gap: 7px;
+        margin-bottom: 11px;
+        white-space: normal;
+        line-height: 1.6;
+      }
+      .eyebrow .live { display: none; }
+      .eyebrow .sep { display: none; }
+      .hero-h1 {
+        font-size: clamp(47px, 13.6vw, 62px);
+        line-height: .9;
+        letter-spacing: -.04em;
+      }
+      .hero-h1 .line--two { padding-left: .04em; }
+      .hero-h1 .line--serif { font-size: 1.16em; margin-top: .03em; }
+      .lede {
+        font-size: 12px;
+        line-height: 1.58;
+        margin-top: 12px;
+        max-width: 36ch;
+        color: rgba(234, 232, 225, .62);
+      }
+      .actions { margin-top: 13px; gap: 8px; }
+      .btn { font-size: 8px; padding: 10px 13px; gap: 7px; letter-spacing: .11em; }
+      .chips { margin-top: 14px; padding-top: 10px; max-width: none; }
+      .chip { padding-right: 8px; gap: 2px; }
+      .chip + .chip { padding-left: 10px; }
+      .chip b { font-size: 13px; }
+      .chip span { font-size: 6.2px; letter-spacing: .1em; }
+      .footnote { display: none; }
+      .dev-hud { bottom: auto; top: 58px; font-size: 6.5px; gap: 6px; padding: 3px 8px; }
+      .dev-hud button { display: none; }
+      .corner--bl, .corner--br { display: none; }
+      .boot { padding: 22px 20px; font-size: 7.5px; }
+    }
+    @media (max-width: 760px) and (max-height: 700px) {
+      .lede { display: none; }
+      .chips { margin-top: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <section id="hero" aria-label="Helios Core 01 — hero">
+    <div id="hero-stage">
+      <canvas id="hero-canvas" aria-label="Helios Core 01 — a glowing fusion star held inside a dark titanium gyroscopic cage" role="img"></canvas>
+    </div>
+
+    <div class="overlay">
+      <header class="nav">
+        <a class="brand" href="#" aria-label="Aether Stellar Systems">
+          <span class="brand-mark" aria-hidden="true"></span>
+          AETHER
+        </a>
+        <nav class="nav-links" aria-label="Primary">
+          <a href="#premise">Premise</a>
+          <a href="#grid">Grid</a>
+          <a href="#standard">Standard</a>
+          <a href="#evolution">Evolution</a>
+          <a href="#technology">Technology</a>
+          <a href="#ethos">Ethos</a>
+        </nav>
+        <div class="nav-right">
+          <span class="nav-meta">2189 — L2 / 47.2°N</span>
+          <a class="nav-cta" href="#contact">Request briefing <i>↗</i></a>
+        </div>
+      </header>
+
+      <div class="hero-copy">
+        <p class="eyebrow">
+          <span class="pulse" aria-hidden="true"></span>
+          HELIOS CORE 01 — STELLAR SERIES
+          <span class="sep">/</span>
+          <span class="live">NOW IN PRODUCTION</span>
+        </p>
+        <h1 class="hero-h1">
+          <span class="line">A sun</span>
+          <span class="line line--two">you can</span>
+          <span class="line line--serif">carry<span class="dot">.</span></span>
+        </h1>
+        <p class="lede">
+          A self-sustaining fusion core carrying <strong>forty years</strong> of quiet, limitless light. Engineered for the ships, stations and lives that go beyond the map.
+        </p>
+        <div class="actions">
+          <button class="btn btn--primary" type="button" id="cta-dossier">Explore Helios Core 01
+            <svg viewBox="0 0 10 10" fill="none" aria-hidden="true"><path d="M1.5 8.5 8.5 1.5M3 1.5h5.5V7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button class="btn btn--ghost" type="button" id="cta-ignite">Ignite <span aria-hidden="true">✦</span></button>
+        </div>
+        <ul class="chips">
+          <li class="chip"><b>08.6 GW</b><span>Peak output</span></li>
+          <li class="chip"><b>40 YRS</b><span>Continuous burn</span></li>
+          <li class="chip"><b>2.4 KG</b><span>Core mass</span></li>
+        </ul>
+        <p class="footnote">*Independently certified by the Orion Institute for Advanced Energy, 2189.</p>
+      </div>
+
+      <div class="edge-telemetry">HELIOS TEST RANGE 07 — <em>LIVE OPTICAL FEED</em> — 2189.11.03 / 04:17 UTC</div>
+      <div class="scroll-cue"><span class="track" aria-hidden="true"></span> Scroll to descend</div>
+      <span class="corner corner--bl" aria-hidden="true"></span>
+      <span class="corner corner--br" aria-hidden="true"></span>
+      <span class="corner corner--tr" aria-hidden="true"></span>
+    </div>
+
+    <div class="dev-hud" id="dev-hud">
+      <span class="dot" id="hud-dot"></span>
+      <span id="hud-backend">INITIALIZING</span>
+      <span class="sep">/</span>
+      <span id="hud-fps">— FPS</span>
+      <span class="sep">/</span>
+      <span id="hud-size">—</span>
+      <button type="button" id="btn-ignite">IGNITE</button>
+      <button type="button" id="btn-scroll">SCROLL 0.45</button>
+    </div>
+
+    <div class="boot" id="boot">
+      <span>HELIOS CORE 01 — CALIBRATING CONTAINMENT FIELD</span>
+      <span class="boot-bar" aria-hidden="true"></span>
+      <span id="boot-state">L2 / HELIOS WORKS</span>
+    </div>
+  </section>
+
+  <script type="module">
+    import '@fontsource-variable/archivo';
+    import '@fontsource-variable/manrope';
+    import '@fontsource-variable/jetbrains-mono';
+    import '@fontsource/instrument-serif/400-italic.css';
+    import { createHeroScene } from '../src/scenes/hero.js';
+
+    const params = new URLSearchParams(location.search);
+    if (params.has('bare')) document.body.classList.add('bare');
+    const canvas = document.getElementById('hero-canvas');
+    const hudBackend = document.getElementById('hud-backend');
+    const hudFps = document.getElementById('hud-fps');
+    const hudSize = document.getElementById('hud-size');
+    const hudDot = document.getElementById('hud-dot');
+    const bootState = document.getElementById('boot-state');
+
+    // capture early errors for debugging
+    window.__errors = [];
+    const pushErr = (s) => { if (window.__errors.length < 12 && !window.__errors.includes(s)) window.__errors.push(s); };
+    window.addEventListener('error', (e) => pushErr(String(e.message || e.error)));
+    window.addEventListener('unhandledrejection', (e) => pushErr('unhandled: ' + String(e.reason)));
+    const __ce = console.error.bind(console);
+    console.error = (...a) => { pushErr(a.map((x) => (x && x.stack) || String(x)).join(' ')); __ce(...a); };
+    const __cw = console.warn.bind(console);
+    console.warn = (...a) => { window.__warns = window.__warns || []; window.__warns.push(a.map(String).join(' ')); __cw(...a); };
+
+    let scene = null;
+    try {
+      scene = await createHeroScene(canvas, {
+        reducedMotion: params.has('reduced') ? params.get('reduced') !== '0' : undefined,
+        forceWebGL: params.has('webgl'),
+        onBackend: (b) => {
+          hudBackend.textContent = b === 'webgpu' ? 'WEBGPU' : b === 'webgl2' ? 'WEBGL 2' : String(b).toUpperCase();
+          window.__backend = b;
+        },
+        onReady: () => {
+          document.body.classList.add('is-ready');
+          document.body.dataset.ready = 'true';
+          window.__readyAt = performance.now();
+        },
+      });
+    } catch (err) {
+      console.error(err);
+      document.body.dataset.ready = 'error';
+      bootState.textContent = 'SCENE FAILED';
+    }
+
+    window.__scene = scene;
+    if (scene && scene.error) {
+      document.body.dataset.ready = 'error';
+      bootState.textContent = scene.error;
+      hudDot.classList.add('err');
+      hudBackend.textContent = 'ERROR';
+    }
+
+    // pointer parallax (the lead calls setPointer in the real page)
+    window.addEventListener('pointermove', (e) => {
+      if (!scene || !scene.setPointer) return;
+      const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+      const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+      scene.setPointer(nx, ny);
+    }, { passive: true });
+
+    // scroll: in this dev page the hero is 100svh; wheel nudges the scroll API for testing
+    let scrollProxy = 0;
+    window.addEventListener('wheel', (e) => {
+      if (!scene || !scene.setScroll) return;
+      if (Math.abs(e.deltaY) > 0) {
+        scrollProxy = Math.min(1, Math.max(0, scrollProxy + e.deltaY * 0.0012));
+        scene.setScroll(scrollProxy);
+      }
+    }, { passive: true });
+
+    // dev controls
+    document.getElementById('btn-ignite')?.addEventListener('click', () => scene?.ignite?.());
+    document.getElementById('cta-ignite')?.addEventListener('click', () => scene?.ignite?.());
+    document.getElementById('btn-scroll')?.addEventListener('click', () => {
+      scrollProxy = scrollProxy > 0.4 ? 0 : 0.45;
+      scene?.setScroll?.(scrollProxy);
+    });
+    document.getElementById('cta-dossier')?.addEventListener('click', () => scene?.ignite?.());
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'i' || e.key === 'I') scene?.ignite?.();
+      if (e.key === 'r' || e.key === 'R') { scrollProxy = 0; scene?.setScroll?.(0); scene?.setPointer?.(0, 0); }
+    });
+
+    // HUD
+    const sizeText = () => `${window.innerWidth}×${window.innerHeight} @${Math.min(window.devicePixelRatio || 1, window.innerWidth < 760 ? 1.25 : 1.5).toFixed(2)}x`;
+    hudSize.textContent = sizeText();
+    window.addEventListener('resize', () => { hudSize.textContent = sizeText(); });
+    setInterval(() => {
+      if (!scene || !scene.getStats) return;
+      const s = scene.getStats();
+      hudFps.textContent = `${s.fps ? Math.round(s.fps) : '—'} FPS`;
+      hudSize.textContent = `${window.innerWidth}×${window.innerHeight} @${Math.min(window.devicePixelRatio || 1, window.innerWidth < 760 ? 1.25 : 1.5).toFixed(2)}x · ${Math.round(s.triangles / 1000)}k TRI`;
+    }, 500);
+  </script>
+</body>
+</html>

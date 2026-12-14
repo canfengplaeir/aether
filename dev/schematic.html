@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AETHER — Field Schematic / asset proof</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/node_modules/@fontsource-variable/archivo/index.css" />
+  <link rel="stylesheet" href="/node_modules/@fontsource-variable/jetbrains-mono/index.css" />
+  <link rel="stylesheet" href="/node_modules/@fontsource/instrument-serif/400-italic.css" />
+  <style>
+    :root {
+      --bone: #eae8e1;
+      --paper: #f3f1eb;
+      --paper-deep: #e4e1d9;
+      --ink: #0b0e10;
+      --space: #050607;
+      --orange: #ff5a2e;
+      --muted: #646866;
+      --faint: #8f928e;
+      --rule: rgba(7, 10, 12, .15);
+      --rule-soft: rgba(7, 10, 12, .09);
+      --display: 'Archivo Variable', 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+      --mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+      --serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bone); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(1000px 600px at 12% -8%, rgba(255, 253, 248, .75), transparent 62%),
+        radial-gradient(900px 700px at 100% 110%, rgba(213, 208, 197, .55), transparent 60%),
+        var(--bone);
+      font-family: var(--display);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      position: relative;
+    }
+    body::after {
+      content: "";
+      position: fixed; inset: 0; z-index: 60; pointer-events: none;
+      opacity: .20; mix-blend-mode: multiply;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+    }
+    .mono { font-family: var(--mono); }
+    a { color: inherit; }
+    .shell { width: 100%; max-width: 1320px; margin: 0 auto; padding: 20px 32px 24px; }
+
+    /* ── top bar ─────────────────────────────────────── */
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 2px 2px 14px; }
+    .bar__l { display: flex; align-items: center; gap: 11px; }
+    .bar__badge { width: 24px; height: 24px; border-radius: 7px; display: block; }
+    .bar__name { font-size: 13px; font-weight: 650; letter-spacing: .26em; padding-top: 1px; }
+    .bar__slash { width: 22px; height: 1px; background: rgba(7, 10, 12, .24); display: inline-block; }
+    .bar__sub { font-family: var(--mono); font-size: 9.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+    .bar__r { display: flex; align-items: center; gap: 18px; font-family: var(--mono); font-size: 9px; letter-spacing: .15em; color: var(--muted); text-transform: uppercase; }
+    .bar__r b { font-weight: 600; color: var(--ink); }
+    .bar__dot { width: 5px; height: 5px; border-radius: 50%; background: var(--orange); display: inline-block; margin-right: 6px; vertical-align: 1px; }
+
+    /* ── main two-column sheet ────────────────────────── */
+    .sheet { display: grid; grid-template-columns: minmax(0, 720px) minmax(0, 1fr); gap: 26px; align-items: start; }
+
+    /* schematic card — the lead's .schematic classes, preview styling */
+    .schematic {
+      border-radius: 26px;
+      background: linear-gradient(180deg, #f5f3ed 0%, var(--paper) 45%, #efede6 100%);
+      border: 1px solid rgba(7, 10, 12, .13);
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, .75) inset,
+        0 26px 50px -32px rgba(28, 27, 22, .42),
+        0 2px 5px rgba(28, 27, 22, .05);
+      padding: 15px 16px 12px;
+      position: relative;
+      overflow: hidden;
+    }
+    .schematic::before {
+      content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, .35) inset;
+    }
+    .schematic__head, .schematic__foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      font-family: var(--mono); font-size: 9px; font-weight: 500; letter-spacing: .16em;
+      text-transform: uppercase; color: #4f5452; padding: 1px 8px;
+      white-space: nowrap;
+    }
+    .schematic__head { padding-top: 3px; padding-bottom: 7px; }
+    .schematic__foot { padding-top: 6px; padding-bottom: 2px; color: #6b6f6c; font-size: 8.5px; letter-spacing: .15em; }
+    .pulse-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--orange); display: inline-block; margin-right: 7px; vertical-align: 1px; box-shadow: 0 0 0 3px rgba(255, 90, 46, .13); animation: pulse 3.2s ease-in-out infinite; }
+    @keyframes pulse { 50% { box-shadow: 0 0 0 5px rgba(255, 90, 46, 0); opacity: .65; } }
+    .schematic__canvas {
+      border-radius: 15px;
+      background:
+        radial-gradient(72% 78% at 44% 52%, rgba(255, 255, 252, .5), transparent 78%),
+        linear-gradient(180deg, #f1efe8, #efede5);
+      overflow: hidden;
+      line-height: 0;
+      border: 1px solid rgba(7, 10, 12, .07);
+    }
+    .schematic__canvas img { display: block; width: 100%; height: auto; aspect-ratio: 1000 / 720; }
+
+    /* ── right rail: swatches + notes ─────────────────── */
+    .rail { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+    .swatch {
+      border-radius: 20px; padding: 15px 18px 14px; position: relative; overflow: hidden;
+      border: 1px solid rgba(7, 10, 12, .1);
+      transition: transform .5s cubic-bezier(.2, .7, .2, 1);
+    }
+    .swatch__cap {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      font-family: var(--mono); font-size: 8px; letter-spacing: .17em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 10px;
+    }
+    .swatch__cap b { font-weight: 600; color: inherit; opacity: .82; }
+    .swatch--dark {
+      background:
+        radial-gradient(220px 170px at 78% 22%, rgba(255, 90, 46, .12), transparent 70%),
+        linear-gradient(160deg, #0b0e11, #050607 70%);
+      color: var(--paper); border-color: rgba(255, 255, 255, .09);
+      box-shadow: 0 22px 44px -30px rgba(5, 6, 7, .7), 0 1px 0 rgba(255, 255, 255, .06) inset;
+    }
+    .swatch--dark .swatch__cap { color: #9a9e9b; }
+    .swatch--light { background: linear-gradient(155deg, #f7f5f0, #efede6); box-shadow: 0 18px 38px -30px rgba(28, 27, 22, .35); }
+    .swatch--light .swatch__cap { color: var(--muted); }
+    /* inline mark: on paper currentColor is overridden to ink (the <img> default stays bone for dark surfaces) */
+    .swatch--light .aether-mark { color: #0b0e10; }
+    .swatch__main { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .lockup { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .lockup [data-mark-inline] { width: 64px; height: 64px; flex: none; display: block; }
+    .lockup [data-mark-inline] svg { width: 100%; height: 100%; display: block; overflow: visible; }
+    .lockup__word { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+    .lockup__word b { font-family: var(--display); font-weight: 650; font-size: 25px; line-height: 1; letter-spacing: .255em; }
+    .lockup__word span { font-family: var(--mono); font-size: 7.5px; letter-spacing: .19em; text-transform: uppercase; opacity: .58; white-space: nowrap; }
+    .seal-on-paper {
+      width: 82px; height: 82px; border-radius: 50%; flex: none;
+      background: radial-gradient(circle at 38% 30%, #faf8f3, #ece9e1);
+      display: grid; place-items: center;
+      box-shadow: 0 0 0 1px rgba(7, 10, 12, .1), 0 8px 18px -10px rgba(0, 0, 0, .5);
+    }
+    .seal-on-paper img { width: 74px; height: 74px; display: block; }
+    .seal-native { display: flex; align-items: center; gap: 10px; flex: none; }
+    .seal-native img { width: 94px; height: 94px; display: block; }
+    .swatch__row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin-top: 12px; padding-top: 10px; border-top: 1px solid currentColor;
+      border-color: rgba(127, 130, 127, .22);
+    }
+    .swatch--dark .swatch__row { border-color: rgba(255, 255, 255, .1); }
+    .minilock { display: flex; align-items: center; gap: 8px; }
+    .minilock [data-mark-inline] { width: 25px; height: 25px; display: block; }
+    .minilock [data-mark-inline] svg { width: 100%; height: 100%; display: block; }
+    .minilock b { font-size: 12px; font-weight: 650; letter-spacing: .23em; }
+    .minilock span { font-family: var(--mono); font-size: 6.5px; letter-spacing: .15em; opacity: .55; text-transform: uppercase; line-height: 1.5; }
+    .favs { display: flex; align-items: center; gap: 8px; }
+    .favs img { display: block; border-radius: 22%; }
+    .favs .f64 { width: 34px; height: 34px; }
+    .favs .f32 { width: 22px; height: 22px; }
+    .favs .f16 { width: 16px; height: 16px; }
+    .favs__note { font-family: var(--mono); font-size: 7px; letter-spacing: .14em; text-transform: uppercase; opacity: .5; margin-left: 2px; }
+    .swatch__foot {
+      display: flex; justify-content: space-between; gap: 10px; margin-top: 8px;
+      font-family: var(--mono); font-size: 7px; letter-spacing: .13em; text-transform: uppercase; opacity: .45;
+      white-space: nowrap; overflow: hidden;
+    }
+
+    .notes {
+      border-radius: 20px; border: 1px solid var(--rule); padding: 13px 18px 12px;
+      background: rgba(247, 245, 240, .48);
+      font-family: var(--mono); font-size: 8.5px; line-height: 1.6; letter-spacing: .05em; color: var(--muted);
+    }
+    .notes__title {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+      font-size: 8px; font-weight: 600; letter-spacing: .18em; color: var(--ink); text-transform: uppercase;
+      margin-bottom: 7px;
+    }
+    .notes__title a { font-size: 7.4px; font-weight: 500; letter-spacing: .12em; color: var(--muted); }
+    .notes ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 3px; }
+    .notes li { display: grid; grid-template-columns: 40px 1fr; gap: 6px; align-items: baseline; }
+    .notes li i { font-style: normal; color: var(--faint); font-size: 7.2px; letter-spacing: .12em; text-transform: uppercase; }
+    .notes li span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .notes li em { font-style: normal; color: var(--faint); }
+    .notes a { text-decoration: none; border-bottom: 1px solid var(--rule); padding-bottom: 1px; color: var(--ink); transition: border-color .2s, color .2s; }
+    .notes a:hover { color: var(--orange); border-color: var(--orange); }
+    .notes__hint { border-top: 1px solid var(--rule-soft); margin-top: 8px; padding-top: 7px; font-size: 7.7px; line-height: 1.55; color: #777b78; }
+    .notes__hint code { font-family: var(--mono); color: #4c504e; background: rgba(7, 10, 12, .05); padding: 1px 4px; border-radius: 3px; font-size: 7.3px; }
+
+    .footerline {
+      display: flex; justify-content: space-between; align-items: center; gap: 16px;
+      margin-top: 16px; padding: 10px 4px 0; border-top: 1px solid var(--rule-soft);
+      font-family: var(--mono); font-size: 8px; letter-spacing: .13em; text-transform: uppercase; color: var(--muted);
+    }
+    .footerline span { display: flex; align-items: center; gap: 9px; }
+    .footerline i { width: 14px; height: 1px; background: rgba(7, 10, 12, .3); display: inline-block; }
+    .footerline b { font-weight: 600; color: var(--ink); }
+
+    /* detail mode: 1:1 plate only, for close inspection */
+    body.detail .bar, body.detail .rail, body.detail .footerline, body.detail .schematic__head, body.detail .schematic__foot { display: none; }
+    body.detail .shell { max-width: 1080px; padding-top: 26px; }
+    body.detail .sheet { display: block; }
+    body.detail .schematic { width: 1000px; max-width: 100%; padding: 0; border-radius: 10px; }
+    body.detail .schematic__canvas { border-radius: 10px; border: 0; background: #f0eee7; }
+
+    @media (max-width: 1120px) {
+      .sheet { grid-template-columns: 1fr; }
+      .rail { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; }
+      .notes { grid-column: 1 / -1; }
+    }
+    @media (max-width: 760px) {
+      .shell { padding: 14px 12px 20px; }
+      .bar { flex-wrap: wrap; gap: 8px; padding-bottom: 10px; }
+      .bar__r { display: none; }
+      .schematic { padding: 10px 8px 8px; border-radius: 20px; }
+      .schematic__head, .schematic__foot { font-size: 7.5px; letter-spacing: .1em; padding-left: 3px; padding-right: 3px; }
+      .schematic__foot span:nth-child(2) { display: none; }
+      .schematic__canvas { border-radius: 12px; }
+      .rail { grid-template-columns: 1fr; }
+      .lockup [data-mark-inline] { width: 52px; height: 52px; }
+      .lockup__word b { font-size: 21px; }
+      .lockup__word span { white-space: normal; line-height: 1.5; max-width: 112px; }
+      .swatch__main { gap: 8px; }
+      .seal-on-paper { width: 70px; height: 70px; } .seal-on-paper img { width: 62px; height: 62px; }
+      .seal-native img { width: 80px; height: 80px; }
+      .footerline { flex-direction: column; align-items: flex-start; gap: 5px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .pulse-dot { animation: none; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="bar">
+      <div class="bar__l">
+        <img class="bar__badge" src="/favicon.svg" width="24" height="24" alt="Aether" />
+        <span class="bar__name">AETHER</span>
+        <span class="bar__slash"></span>
+        <span class="bar__sub">Asset proof — field schematic, aperture-star mark &amp; Orion seal</span>
+      </div>
+      <div class="bar__r">
+        <span><span class="bar__dot"></span>Standard section / plate 03</span>
+        <span>Preview <b>1440 × 900</b></span>
+        <span>Rev. <b>04</b> / 2189</span>
+      </div>
+    </header>
+
+    <main class="sheet">
+      <!-- ── the schematic card, framed the way the Standard section frames it ── -->
+      <div class="schematic" aria-label="Helios Core 01 field schematic preview">
+        <div class="schematic__head mono">
+          <span><i class="pulse-dot"></i> HELIOS CORE 01 — FIELD SCHEMATIC</span>
+          <span>REV. 04 / PLATE 001</span>
+        </div>
+        <div class="schematic__canvas">
+          <img id="schematic-img" src="/assets/helios-schematic.svg" width="1000" height="720"
+               alt="Technical field schematic of Helios Core 01, showing its fusion lattice, adaptive gimbal, photonic cap, containment shell, helium-3 inlet and cold-start cell with dimensions and revision notes." />
+        </div>
+        <div class="schematic__foot mono">
+          <span>SCALE 1:2 / Ø 184 MM</span>
+          <span>DRAWN FOR THE LONG DARK</span>
+          <span>ARCHIVE 03—04</span>
+        </div>
+      </div>
+
+      <!-- ── right rail: mark + seal on dark and light ── -->
+      <aside class="rail">
+        <section class="swatch swatch--dark" aria-label="Aether mark and seal on dark">
+          <div class="swatch__cap"><span><b>On dark</b> — #050607</span><span>mark.svg / img default</span></div>
+          <div class="swatch__main">
+            <div class="lockup">
+              <span data-mark-inline aria-hidden="true"></span>
+              <span class="lockup__word"><b>AETHER</b><span>Stellar Systems · Portable stars</span></span>
+            </div>
+            <div class="seal-on-paper" title="certified-seal.svg on a bone roundel">
+              <img src="/assets/certified-seal.svg" width="74" height="74" alt="Orion Institute field certified seal" />
+            </div>
+          </div>
+          <div class="swatch__row">
+            <div class="minilock">
+              <span data-mark-inline aria-hidden="true"></span>
+              <div><b>AETHER</b><br /><span>Stellar systems</span></div>
+            </div>
+            <div class="favs" aria-label="Favicon at 32, 16 pixels">
+              <img class="f32" src="/favicon.svg" width="32" height="32" alt="" />
+              <img class="f16" src="/favicon.svg" width="16" height="16" alt="" />
+              <span class="favs__note">favicon 32 / 16</span>
+            </div>
+          </div>
+          <div class="swatch__foot"><span>Aperture Star / bone + plasma orange</span><span>currentColor</span></div>
+        </section>
+
+        <section class="swatch swatch--light" aria-label="Aether mark and seal on paper">
+          <div class="swatch__cap"><span><b>On paper</b> — #eae8e1</span><span>mark inline → currentColor = ink</span></div>
+          <div class="swatch__main">
+            <div class="lockup">
+              <span data-mark-inline aria-hidden="true"></span>
+              <span class="lockup__word"><b>AETHER</b><span>Stellar Systems · Portable stars</span></span>
+            </div>
+            <div class="seal-native" title="certified-seal.svg at 94 px">
+              <img src="/assets/certified-seal.svg" width="94" height="94" alt="Orion Institute field certified seal" />
+            </div>
+          </div>
+          <div class="swatch__row">
+            <div class="minilock">
+              <span data-mark-inline aria-hidden="true"></span>
+              <div><b>AETHER</b><br /><span>Stellar systems</span></div>
+            </div>
+            <div class="favs" aria-label="Favicon at 32 and 16 pixels">
+              <img class="f32" src="/favicon.svg" width="32" height="32" alt="" />
+              <img class="f16" src="/favicon.svg" width="16" height="16" alt="" />
+              <span class="favs__note">favicon 32 / 16</span>
+            </div>
+          </div>
+          <div class="swatch__foot"><span>Star / oxide black #0b0e10 + #ff5a2e</span><span>accent fixed</span></div>
+        </section>
+
+        <section class="notes" aria-label="Asset notes">
+          <div class="notes__title"><span>Assets — Standard section</span><a href="?detail=1">Open 1 : 1 detail ↗</a></div>
+          <ul>
+            <li><i>Plate</i><span><a href="/assets/helios-schematic.svg" target="_blank" rel="noopener">helios-schematic.svg</a> <em>— 1000 × 720 · self-contained, type embedded</em></span></li>
+            <li><i>Mark</i><span><a href="/assets/aether-mark.svg" target="_blank" rel="noopener">aether-mark.svg</a> <em>— 36 × 36 · currentColor + fixed #ff5a2e</em></span></li>
+            <li><i>Icon</i><span><a href="/favicon.svg" target="_blank" rel="noopener">favicon.svg</a> <em>— 64 × 64 · #050607 rounded tile</em></span></li>
+            <li><i>Seal</i><span><a href="/assets/certified-seal.svg" target="_blank" rel="noopener">certified-seal.svg</a> <em>— 160 × 160 · ink on paper, 96–150 px</em></span></li>
+          </ul>
+          <div class="notes__hint">
+            Mark uses <code>currentColor</code>: as an <code>&lt;img&gt;</code> it defaults to bone for dark surfaces; inline it on paper and set <code>color: #0b0e10</code> (or <code>--mark-ink</code>). Seal and plate are self-contained and read on any bone stock. Motion is slow and restrained; the plate's loops stop under <code>prefers-reduced-motion</code> when inlined or opened directly. Chrome does not pass that preference into an <code>&lt;img&gt;</code> SVG, so inline the plate for strict reduced-motion parity.
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="footerline">
+      <span><i></i><b>Helios Core 01</b> — field schematic / rev. 04</span>
+      <span>Aether Stellar Systems — technical archive · plate 001</span>
+      <span>2189.11.03 · Helios Works, L2</span>
+    </footer>
+  </div>
+
+  <script>
+    window.__errors = [];
+    window.addEventListener('error', (e) => window.__errors.push(String(e.message || e.error)));
+    window.addEventListener('unhandledrejection', (e) => window.__errors.push(String(e.reason)));
+
+    (async () => {
+      const params = new URLSearchParams(location.search);
+      if (params.has('detail')) document.body.classList.add('detail');
+
+      // Inline the mark where currentColor needs to follow the swatch.
+      try {
+        const res = await fetch('/assets/aether-mark.svg');
+        const mark = await res.text();
+        document.querySelectorAll('[data-mark-inline]').forEach((el) => { el.innerHTML = mark; });
+      } catch (err) { window.__errors.push('mark inline: ' + err); }
+
+      const imgs = [...document.images];
+      await Promise.all(imgs.map((im) => im.complete ? Promise.resolve() : new Promise((r) => { im.onload = r; im.onerror = r; })));
+      try { await document.fonts.ready; } catch (e) {}
+
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+      const schem = document.getElementById('schematic-img');
+      window.__schematic = {
+        img: { naturalWidth: schem.naturalWidth, naturalHeight: schem.naturalHeight, renderedWidth: Math.round(schem.getBoundingClientRect().width), complete: schem.complete },
+        marks: document.querySelectorAll('[data-mark-inline] svg').length,
+        swatches: document.querySelectorAll('.swatch').length,
+        scrollHeight: document.documentElement.scrollHeight,
+        viewport: [innerWidth, innerHeight],
+      };
+      document.body.dataset.ready = window.__errors.length ? 'error' : 'true';
+      window.__scene = window.__schematic;
+    })();
+  </script>
+</body>
+</html>

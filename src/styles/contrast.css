@@ -1,0 +1,133 @@
+/* ─────────────────────────────────────────────────────────────
+   LEGIBILITY PASS
+   Small technical labels are part of the instrument-panel language; the
+   WCAG pass nudges them up while leaving the hero accent, plasma orange,
+   untouched on dark surfaces. On paper, orange text uses a deeper vermilion
+   so it can be read at 4.5:1+.
+   ───────────────────────────────────────────────────────────── */
+:root { --orange-ink: #be3812; }
+
+/* accent text on paper → deeper vermilion */
+.section--paper .eyebrow__no,
+.standard__no,
+.proof__value,
+.tech-panel__num,
+.tech-strip dd span,
+.tab.is-active .tab__idx,
+.tab__mark,
+.commit__value { color: var(--orange-ink); }
+.text-link--dark:hover,
+.tech__dossier-link:hover { color: var(--orange-ink); }
+
+/* paper-section base chrome */
+.section--paper .eyebrow { color: rgba(7, 10, 12, 0.68); }
+.section--paper .eyebrow__end { opacity: 1; color: rgba(7, 10, 12, 0.62); }
+
+/* premise */
+.feed__cap { color: rgba(7, 10, 12, 0.64); }
+.stat__val small { color: rgba(7, 10, 12, 0.68); }
+.stat__meta .mono { color: rgba(7, 10, 12, 0.64); }
+.premise__aside { color: rgba(7, 10, 12, 0.68); }
+.premise__aside span { color: rgba(7, 10, 12, 0.6); }
+
+/* standard */
+.standard__stamp { color: rgba(7, 10, 12, 0.66); }
+.proof__top { color: rgba(7, 10, 12, 0.66); }
+.proof__value small { color: rgba(7, 10, 12, 0.7); }
+.proof p { color: rgba(7, 10, 12, 0.84); }
+.standard__cert .mono { color: rgba(7, 10, 12, 0.64); }
+.standard__source { color: rgba(7, 10, 12, 0.64); }
+.schematic__head, .schematic__foot { color: rgba(7, 10, 12, 0.64); }
+
+/* technology */
+.tech__note { color: rgba(7, 10, 12, 0.66); }
+.tab { color: rgba(7, 10, 12, 0.68); }
+.tab__idx { color: rgba(7, 10, 12, 0.66); }
+.tab.is-active .tab__idx { color: var(--orange-ink); }
+.tech-panel__statlabel { color: rgba(7, 10, 12, 0.66); }
+.tech-panel__body { color: rgba(7, 10, 12, 0.82); }
+.tech-panel__diag { color: rgba(7, 10, 12, 0.66); }
+.tech-strip dt { color: rgba(7, 10, 12, 0.66); }
+
+/* dark-section chrome */
+.eyebrow--light { color: rgba(242, 240, 233, 0.76); }
+.eyebrow--light .eyebrow__end { opacity: 0.94; color: rgba(242, 240, 233, 0.62); }
+
+/* hero micro */
+.hero__kicker { color: rgba(242, 240, 233, 0.86); }
+.hero__edition { color: rgba(242, 240, 233, 0.66); }
+.hero__edition span { color: rgba(242, 240, 233, 0.58); }
+.hero__body { color: rgba(242, 240, 233, 0.8); }
+.hero__specs dt { color: rgba(242, 240, 233, 0.66); }
+.hero__specs dd small { color: rgba(242, 240, 233, 0.66); }
+.hero__note { color: rgba(242, 240, 233, 0.62); }
+.hero__scroll { color: rgba(242, 240, 233, 0.68); }
+.hero__ignite { color: rgba(242, 240, 233, 0.86); }
+.brand__sub { opacity: 0.68; }
+
+/* feed HUD over dark card */
+.feed__hud { color: rgba(242, 240, 233, 0.88); }
+.feed__hud--tr { color: rgba(242, 240, 233, 0.72); }
+
+/* grid */
+.grid-section__body { color: rgba(242, 240, 233, 0.74); }
+.grid-index__head { color: rgba(242, 240, 233, 0.62); }
+.node-row__no { color: rgba(242, 240, 233, 0.64); }
+.node-row__name small { color: rgba(242, 240, 233, 0.68); }
+.node-row__meta { color: rgba(242, 240, 233, 0.72); }
+.grid-stats dt { color: rgba(242, 240, 233, 0.65); }
+.grid-stats dd small { color: rgba(242, 240, 233, 0.68); }
+.grid-section__hud { color: rgba(242, 240, 233, 0.64); }
+.grid-section__drag { color: rgba(242, 240, 233, 0.84); }
+.grid-label__meta { color: rgba(242, 240, 233, 0.7); }
+
+/* evolution */
+.evolution__count { color: rgba(242, 240, 233, 0.66); }
+.evo-stage__meta { color: rgba(242, 240, 233, 0.72); }
+.evo-stage__body { color: rgba(242, 240, 233, 0.78); }
+.evo-tick { color: rgba(242, 240, 233, 0.64); }
+.evolution__hint { color: rgba(242, 240, 233, 0.66); }
+
+/* ethos + commitments */
+.ethos__copy p { color: rgba(242, 240, 233, 0.82); }
+.ethos__copy-note { color: rgba(242, 240, 233, 0.68); }
+.ethos__source { color: rgba(242, 240, 233, 0.64); }
+.ethos__foot { color: rgba(242, 240, 233, 0.68); }
+.commit__value small { color: rgba(7, 10, 12, 0.68); }
+.commit__label { color: rgba(7, 10, 12, 0.68); }
+.commit p { color: rgba(7, 10, 12, 0.82); }
+.commit__ref { color: rgba(7, 10, 12, 0.64); }
+
+/* contact + footer */
+.footer__status { color: rgba(242, 240, 233, 0.64); }
+.footer__col h3 { color: rgba(242, 240, 233, 0.62); }
+.footer__col a, .footer__link { color: rgba(242, 240, 233, 0.82); }
+.footer__col--offices li { color: rgba(242, 240, 233, 0.66); }
+.footer__place { color: rgba(242, 240, 233, 0.9); }
+.footer__bottom { color: rgba(242, 240, 233, 0.64); }
+.footer__fiction { color: rgba(242, 240, 233, 0.6); }
+.footer__clock { color: rgba(242, 240, 233, 0.66); }
+.footer__clock span { color: rgba(242, 240, 233, 0.88); }
+.footer__top-link { color: rgba(242, 240, 233, 0.82); }
+
+/* dialogs */
+.briefing__aside > p { color: rgba(242, 240, 233, 0.8); }
+.briefing__meta dt { color: rgba(242, 240, 233, 0.64); }
+.briefing__meta dd { color: rgba(242, 240, 233, 0.88); }
+.field label { color: rgba(7, 10, 12, 0.68); }
+.field label span { color: var(--orange-ink); }
+.field input::placeholder, .field textarea::placeholder { color: rgba(7, 10, 12, 0.58); }
+.form__note { color: rgba(7, 10, 12, 0.64); }
+.form-success p { color: rgba(7, 10, 12, 0.82); }
+.form-success__ref { color: rgba(7, 10, 12, 0.68); }
+.dossier__lede { color: rgba(242, 240, 233, 0.8); }
+.dossier__specs dt { color: rgba(242, 240, 233, 0.64); }
+.dossier__specs dd small { color: rgba(242, 240, 233, 0.68); }
+.dossier__callouts li > span { color: var(--orange-hot); }
+.dossier__callouts p { color: rgba(242, 240, 233, 0.7); }
+.dossier__note p { color: rgba(242, 240, 233, 0.76); }
+.dossier__visual-top, .dossier__visual-bottom { color: rgba(242, 240, 233, 0.82); }
+
+/* mobile menu */
+.mobile-menu__kicker { color: rgba(242, 240, 233, 0.66); }
+.mobile-menu__meta { color: rgba(242, 240, 233, 0.64); }

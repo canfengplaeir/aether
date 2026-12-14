@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#050607" />
+  <title>AETHER — 04 / The Long Arc — Evolution dev</title>
+  <script>
+    // tiny diagnostic buffer for automated visual verification
+    window.__errors = [];
+    (() => {
+      const orig = console.error.bind(console);
+      console.error = (...args) => {
+        window.__errors.push(args.map((a) => (a && a.stack) || String(a)).join(' ').slice(0, 1200));
+        orig(...args);
+      };
+      window.addEventListener('error', (e) => window.__errors.push('error: ' + (e.message || e.error)));
+      window.addEventListener('unhandledrejection', (e) => window.__errors.push('rejection: ' + (e.reason?.stack || e.reason?.message || e.reason)));
+    })();
+  </script>
+  <style>
+    :root {
+      --ink: #050607;
+      --ink-2: #090b0d;
+      --ink-3: #101316;
+      --paper: #eae8e1;
+      --orange: #ff5a2e;
+      --orange-hot: #ff8a4c;
+      --amber: #ffc58a;
+      --teal: #9be8df;
+      --muted: #8d918f;
+      --rule: rgba(255, 255, 255, 0.13);
+      --pad: clamp(24px, 5.6vw, 88px);
+      --mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+      --sans: 'Manrope Variable', 'Manrope', system-ui, sans-serif;
+      --display: 'Archivo Variable', 'Archivo', 'Helvetica Neue', sans-serif;
+      --serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--ink); color: var(--paper); }
+    html { -webkit-text-size-adjust: 100%; scrollbar-width: none; -ms-overflow-style: none; }
+    html::-webkit-scrollbar { width: 0; height: 0; display: none; }
+    body { font-family: var(--sans); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; overflow-x: hidden; }
+    ::selection { background: rgba(255, 90, 46, 0.85); color: #0a0b0c; }
+    button { font: inherit; }
+
+    /* ------------------------------------------------------------------ scroll shell */
+    .scroll-track { position: relative; height: 610vh; }
+    .stage-sticky { position: sticky; top: 0; height: 100vh; overflow: hidden; isolation: isolate; background: var(--ink); }
+    .stage-canvas { position: absolute; inset: 0; }
+    .stage-canvas canvas { display: block; width: 100%; height: 100%; outline: none; }
+
+    /* ------------------------------------------------------------------ scrims (legibility) */
+    .scrim { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+    .scrim--left {
+      background:
+        linear-gradient(90deg, rgba(5, 6, 7, 0.94) 0%, rgba(5, 6, 7, 0.88) 22%, rgba(5, 6, 7, 0.64) 38%, rgba(5, 6, 7, 0.18) 52%, rgba(5, 6, 7, 0) 63%),
+        radial-gradient(90% 90% at 64% 47%, rgba(5, 6, 7, 0) 52%, rgba(5, 6, 7, 0.6) 100%);
+    }
+    .scrim--top { background: linear-gradient(180deg, rgba(5, 6, 7, 0.82) 0%, rgba(5, 6, 7, 0.4) 8%, rgba(5, 6, 7, 0) 17%); }
+    .scrim--mobile { display: none; }
+
+    /* ------------------------------------------------------------------ top bar */
+    .dev-top {
+      position: absolute; top: 0; left: 0; right: 0; z-index: 20;
+      display: flex; align-items: center; justify-content: space-between; gap: 20px;
+      padding: 26px var(--pad) 0; pointer-events: none;
+    }
+    .brand { display: flex; align-items: baseline; gap: 12px; white-space: nowrap; }
+    .brand-mark { color: var(--orange); font-size: 13px; transform: translateY(-1px); letter-spacing: 0; }
+    .brand-name {
+      font-family: var(--display); font-weight: 700; font-stretch: 118%;
+      font-size: 15px; letter-spacing: 0.26em; color: var(--paper);
+    }
+    .brand-sub { font-family: var(--mono); font-size: 8px; letter-spacing: 0.24em; color: rgba(234, 232, 225, 0.44); }
+    .dev-top-mid { font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.24em; color: rgba(234, 232, 225, 0.48); white-space: nowrap; }
+    .dev-top-right { display: flex; align-items: center; gap: 8px; }
+    .backend {
+      display: inline-flex; align-items: center; gap: 7px;
+      border: 1px solid var(--rule); border-radius: 999px; padding: 5px 11px 4px;
+      font-family: var(--mono); font-size: 8px; letter-spacing: 0.18em; color: var(--muted);
+      background: rgba(7, 9, 11, 0.45); backdrop-filter: blur(10px);
+    }
+    .backend::before { content: ''; width: 4px; height: 4px; border-radius: 50%; background: currentColor; opacity: 0.8; }
+    body[data-backend="webgpu"] .backend { color: var(--teal); }
+    body[data-backend="webgl2"] .backend { color: var(--amber); }
+    .dev-chip {
+      border: 1px solid rgba(255, 90, 46, 0.42); border-radius: 999px; padding: 5px 9px 4px;
+      font-family: var(--mono); font-size: 8px; letter-spacing: 0.18em; color: var(--orange-hot);
+      background: rgba(255, 90, 46, 0.06);
+    }
+
+    /* ------------------------------------------------------------------ copy column */
+    .copy { position: absolute; left: var(--pad); top: 14.6vh; width: min(38vw, 540px); z-index: 10; pointer-events: none; }
+    .section-head { pointer-events: none; }
+    .eyebrow { display: flex; align-items: center; gap: 12px; font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.22em; color: rgba(234, 232, 225, 0.6); }
+    .eyebrow-n { color: var(--orange); }
+    .eyebrow-line { display: block; width: 26px; height: 1px; background: rgba(234, 232, 225, 0.32); }
+    .section-title {
+      margin: 15px 0 0; font-family: var(--display); font-weight: 520; font-stretch: 108%;
+      font-size: clamp(21px, 1.95vw, 29px); line-height: 1.05; letter-spacing: -0.022em; color: var(--paper);
+    }
+    .section-title em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: 0; font-size: 1.44em; line-height: 0.8; color: var(--paper); padding-right: 0.04em; }
+    .section-title .dot { color: var(--orange); font-style: normal; }
+
+    .stage-stack { position: relative; margin-top: clamp(26px, 4.6vh, 52px); height: 440px; }
+    .stage-copy { position: absolute; top: 0; left: 0; width: 100%; opacity: 0; visibility: hidden; will-change: opacity, transform; }
+    .stage-meta {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      border-top: 1px solid var(--rule); padding-top: 12px;
+      font-family: var(--mono); font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase;
+      color: rgba(234, 232, 225, 0.5);
+    }
+    .stage-era { display: inline-flex; align-items: center; gap: 9px; color: rgba(234, 232, 225, 0.82); }
+    .stage-era::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 12px rgba(255, 90, 46, 0.9); }
+    .stage-count b { font-weight: 500; color: var(--paper); }
+    .stage-count span { color: rgba(234, 232, 225, 0.36); }
+    .stage-year {
+      margin: 17px 0 0 -0.055em;
+      font-family: var(--display); font-weight: 700; font-stretch: 120%;
+      font-size: clamp(92px, 13.2vw, 188px); line-height: 0.8; letter-spacing: -0.052em;
+      color: var(--orange); font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 90px rgba(255, 90, 46, 0.16);
+    }
+    .stage-title {
+      margin: 26px 0 0; max-width: 17ch;
+      font-family: var(--display); font-weight: 520; font-stretch: 106%;
+      font-size: clamp(23px, 2.28vw, 33px); line-height: 1.14; letter-spacing: -0.024em; color: var(--paper);
+      text-wrap: balance;
+    }
+    .stage-body { margin: 15px 0 0; max-width: 40ch; font-size: 15.5px; line-height: 1.68; font-weight: 420; color: rgba(234, 232, 225, 0.62); text-wrap: pretty; }
+
+    /* ------------------------------------------------------------------ timeline rail */
+    .rail { position: absolute; left: var(--pad); bottom: 4.4vh; width: min(35vw, 470px); z-index: 12; }
+    .rail-line { position: relative; height: 1px; background: rgba(255, 255, 255, 0.16); margin-bottom: 11px; }
+    .rail-fill { position: absolute; left: 0; top: -0.5px; height: 2px; width: 0; background: var(--orange); box-shadow: 0 0 12px rgba(255, 90, 46, 0.75); }
+    .rail-knob { position: absolute; top: -2px; left: 0; width: 5px; height: 5px; border-radius: 50%; background: var(--amber); transform: translateX(-50%); box-shadow: 0 0 10px rgba(255, 138, 76, 0.95); }
+    .rail-ticks { display: flex; align-items: flex-end; justify-content: space-between; }
+    .rail-tick {
+      appearance: none; background: none; border: 0; padding: 0; margin: 0; cursor: pointer;
+      display: flex; flex-direction: column; align-items: flex-start; gap: 7px;
+      font-family: var(--mono); font-size: 8px; letter-spacing: 0.12em; letter-spacing: 0.1em;
+      color: rgba(234, 232, 225, 0.34); transition: color 0.3s ease;
+    }
+    .rail-tick:first-child { align-items: flex-start; }
+    .rail-tick:last-child { align-items: flex-end; }
+    .rail-tick .tick-mark { display: block; width: 1px; height: 6px; background: currentColor; transition: height 0.3s ease, background 0.3s ease, box-shadow 0.3s ease; }
+    .rail-tick:hover { color: rgba(234, 232, 225, 0.8); }
+    .rail-tick.is-active { color: var(--orange); }
+    .rail-tick.is-active .tick-mark { height: 15px; background: var(--orange); box-shadow: 0 0 10px rgba(255, 90, 46, 0.8); }
+    .rail-tick:focus-visible { outline: 1px solid var(--amber); outline-offset: 4px; }
+
+    /* ------------------------------------------------------------------ side details */
+    .scroll-cue {
+      position: absolute; right: calc(var(--pad) - 8px); top: 41%; transform: translateY(-50%); z-index: 12;
+      display: flex; flex-direction: column; align-items: center; gap: 14px;
+      writing-mode: vertical-rl; font-family: var(--mono); font-size: 8px; letter-spacing: 0.26em;
+      color: rgba(234, 232, 225, 0.4); pointer-events: none;
+    }
+    .scroll-cue i { display: block; width: 1px; height: 46px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0)); }
+    .hud-foot {
+      position: absolute; right: var(--pad); bottom: 4.6vh; z-index: 11; pointer-events: none;
+      font-family: var(--mono); font-size: 8px; letter-spacing: 0.18em; color: rgba(234, 232, 225, 0.28); text-align: right;
+    }
+
+    /* ------------------------------------------------------------------ debug inspector */
+    .debug {
+      position: absolute; top: 84px; right: var(--pad); z-index: 40; width: 248px;
+      border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 14px;
+      background: rgba(7, 9, 11, 0.64); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      padding: 13px 14px 11px; font-family: var(--mono); font-size: 9px; letter-spacing: 0.06em; color: rgba(234, 232, 225, 0.68);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+    }
+    .debug[hidden] { display: none; }
+    .clean .debug { display: none !important; }
+    .debug-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 11px; font-size: 8px; letter-spacing: 0.2em; color: rgba(234, 232, 225, 0.45); }
+    .debug-head button { appearance: none; background: none; border: 0; color: rgba(234, 232, 225, 0.45); cursor: pointer; font-size: 13px; line-height: 1; padding: 2px 4px; }
+    .debug-head button:hover { color: var(--paper); }
+    .debug-row { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; }
+    .debug-row label { font-size: 8px; letter-spacing: 0.16em; color: rgba(234, 232, 225, 0.42); }
+    .debug-row input[type="range"] { flex: 1; min-width: 0; height: 16px; accent-color: var(--orange); cursor: pointer; }
+    .debug-out { min-width: 42px; text-align: right; color: var(--amber); font-size: 9px; letter-spacing: 0.04em; }
+    .debug-stages { display: flex; gap: 4px; margin-bottom: 9px; }
+    .debug-stages button {
+      flex: 1; appearance: none; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 6px;
+      background: transparent; color: rgba(234, 232, 225, 0.5); cursor: pointer;
+      padding: 5px 0 4px; font-family: var(--mono); font-size: 8px; letter-spacing: 0.05em; transition: all 0.2s ease;
+    }
+    .debug-stages button:hover { border-color: rgba(255, 255, 255, 0.3); color: var(--paper); }
+    .debug-stages button.is-active { background: var(--orange); border-color: var(--orange); color: #0b0b0b; }
+    .debug-help { margin: 0; font-size: 7.5px; line-height: 1.5; letter-spacing: 0.08em; color: rgba(234, 232, 225, 0.3); }
+
+    /* ------------------------------------------------------------------ boot */
+    .boot {
+      position: absolute; inset: 0; z-index: 60; display: grid; place-items: center; background: var(--ink);
+      opacity: 1; transition: opacity 0.7s ease, visibility 0.7s; 
+    }
+    .boot.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
+    .boot-inner { display: flex; flex-direction: column; align-items: center; gap: 16px; font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.26em; color: rgba(234, 232, 225, 0.48); text-align: center; }
+    .boot-bar { width: 132px; height: 1px; background: rgba(255, 255, 255, 0.12); position: relative; overflow: hidden; }
+    .boot-bar::after { content: ''; position: absolute; top: 0; left: 0; width: 40%; height: 100%; background: var(--orange); animation: bootslide 1.2s ease-in-out infinite; }
+    @keyframes bootslide { 0% { transform: translateX(-110%); } 100% { transform: translateX(350%); } }
+    .boot.is-error .boot-bar { display: none; }
+    .boot.is-error .boot-inner { color: var(--orange-hot); max-width: 70vw; line-height: 1.8; }
+
+    /* ------------------------------------------------------------------ narrow layout */
+    @media (max-width: 760px) {
+      :root { --pad: 22px; }
+      .scroll-track { height: 610svh; }
+      .stage-sticky { height: 100svh; }
+      .scrim--left { display: none; }
+      .scrim--top { background: linear-gradient(180deg, rgba(5, 6, 7, 0.8) 0%, rgba(5, 6, 7, 0.35) 7%, rgba(5, 6, 7, 0) 13%); }
+      .scrim--mobile {
+        display: block;
+        background:
+          linear-gradient(180deg, rgba(5, 6, 7, 0) 0%, rgba(5, 6, 7, 0) 31%, rgba(5, 6, 7, 0.62) 45%, rgba(5, 6, 7, 0.94) 55%, #050607 72%),
+          radial-gradient(120% 60% at 50% 20%, rgba(5, 6, 7, 0) 40%, rgba(5, 6, 7, 0.55) 100%);
+      }
+      .dev-top { padding: 18px 20px 0; }
+      .brand { gap: 8px; }
+      .brand-name { font-size: 13px; letter-spacing: 0.22em; }
+      .brand-sub, .dev-top-mid, .dev-chip, .scroll-cue, .hud-foot { display: none; }
+      .backend { padding: 4px 9px 3px; font-size: 7.5px; }
+      .copy { left: 22px; right: 22px; top: auto; bottom: 8.4vh; width: auto; }
+      .eyebrow { font-size: 8.5px; gap: 9px; letter-spacing: 0.2em; }
+      .eyebrow-line { width: 18px; }
+      .section-title { display: none; }
+      .stage-stack { margin-top: 12px; height: 272px; }
+      .stage-meta { padding-top: 9px; font-size: 8px; letter-spacing: 0.16em; }
+      .stage-year { margin-top: 11px; font-size: clamp(66px, 22.6vw, 92px); letter-spacing: -0.045em; }
+      .stage-title { margin-top: 13px; max-width: 20ch; font-size: 22px; line-height: 1.12; }
+      .stage-body { margin-top: 9px; max-width: none; font-size: 13.8px; line-height: 1.58; }
+      .rail { left: 22px; right: 22px; width: auto; bottom: 2.3vh; }
+      .rail-line { margin-bottom: 8px; }
+      .rail-tick { font-size: 7px; gap: 5px; letter-spacing: 0.04em; }
+      .rail-tick .tick-mark { height: 5px; }
+      .rail-tick.is-active .tick-mark { height: 12px; }
+      .debug { display: none; }
+    }
+
+    @media (max-height: 720px) and (min-width: 761px) {
+      .copy { top: 11.5vh; }
+      .stage-stack { margin-top: 20px; height: 360px; }
+      .stage-year { font-size: clamp(84px, 11.6vw, 150px); }
+      .stage-title { margin-top: 18px; font-size: 27px; }
+      .stage-body { margin-top: 11px; font-size: 14.5px; line-height: 1.6; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .boot-bar::after { animation: none; width: 100%; }
+      .stage-copy { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="scroll-track" id="scroll-track">
+    <div class="stage-sticky" id="stage-sticky">
+      <div class="stage-canvas"><canvas id="evo-canvas" aria-label="Seven-act evolution of the Helios Core, 2047 to 2189"></canvas></div>
+
+      <div class="scrim scrim--left"></div>
+      <div class="scrim scrim--top"></div>
+      <div class="scrim scrim--mobile"></div>
+
+      <header class="dev-top">
+        <div class="brand">
+          <span class="brand-mark">✦</span>
+          <span class="brand-name">AETHER</span>
+          <span class="brand-sub">STELLAR SYSTEMS</span>
+        </div>
+        <div class="dev-top-mid">ARCHIVE 04 — EVOLUTION / THE LONG ARC</div>
+        <div class="dev-top-right">
+          <span class="backend" id="backend">INIT</span>
+          <span class="dev-chip">DEV</span>
+        </div>
+      </header>
+
+      <section class="copy" aria-label="Timeline copy">
+        <div class="section-head">
+          <div class="eyebrow"><span class="eyebrow-n">04</span><span class="eyebrow-line"></span><span>THE LONG ARC</span></div>
+          <h1 class="section-title">A lineage <em>of light<span class="dot">.</span></em></h1>
+        </div>
+        <div class="stage-stack" id="stage-stack"></div>
+      </section>
+
+      <nav class="rail" id="rail" aria-label="Timeline of the Helios Core">
+        <div class="rail-line"><div class="rail-fill" id="rail-fill"></div><div class="rail-knob" id="rail-knob"></div></div>
+        <div class="rail-ticks" id="rail-ticks"></div>
+      </nav>
+
+      <div class="scroll-cue" aria-hidden="true"><span>SCROLL TO ADVANCE</span><i></i></div>
+      <div class="hud-foot">L2 / HELIOS ARCHIVE<br />PLATE 04 — 2047 → 2189</div>
+
+      <aside class="debug" id="debug" hidden aria-label="Scene inspector">
+        <div class="debug-head"><span>SCENE INSPECTOR</span><button type="button" id="debug-close" aria-label="Close inspector">×</button></div>
+        <div class="debug-row">
+          <label for="debug-range">PROGRESS</label>
+          <input id="debug-range" type="range" min="0" max="1" step="0.001" value="0" />
+          <output class="debug-out" id="debug-out">0.000</output>
+        </div>
+        <div class="debug-stages" id="debug-stages"></div>
+        <p class="debug-help">← → step a stage · D toggles inspector<br />scroll sets p · window.__scene is live</p>
+      </aside>
+
+      <div class="boot" id="boot">
+        <div class="boot-inner">
+          <div class="boot-bar"></div>
+          <span id="boot-text">CALIBRATING HELIOS ARCHIVE</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import '@fontsource-variable/archivo/wdth.css';
+    import '@fontsource-variable/manrope';
+    import '@fontsource-variable/jetbrains-mono';
+    import '@fontsource/instrument-serif/400-italic.css';
+    import { TIMELINE_STAGES } from '../src/data.js';
+    import { createEvolutionScene } from '../src/scenes/evolution.js';
+
+    const STAGES = TIMELINE_STAGES;
+    const N = STAGES.length;
+    const clamp01 = (v) => Math.min(1, Math.max(0, v));
+    const params = new URLSearchParams(location.search);
+    const clean = params.get('clean') === '1';
+    if (clean) document.documentElement.classList.add('clean');
+
+    const $ = (sel) => document.querySelector(sel);
+    const stack = $('#stage-stack');
+    const railTicks = $('#rail-ticks');
+    const railFill = $('#rail-fill');
+    const railKnob = $('#rail-knob');
+    const debug = $('#debug');
+    const debugRange = $('#debug-range');
+    const debugOut = $('#debug-out');
+    const debugStages = $('#debug-stages');
+    const boot = $('#boot');
+    const bootText = $('#boot-text');
+    const backendEl = $('#backend');
+
+    // ---- build copy blocks from canonical data ------------------------------------------
+    const stageEls = STAGES.map((s, i) => {
+      const art = document.createElement('article');
+      art.className = 'stage-copy';
+      art.dataset.stage = String(i);
+
+      const meta = document.createElement('div');
+      meta.className = 'stage-meta';
+      const era = document.createElement('span');
+      era.className = 'stage-era';
+      era.textContent = s.era;
+      const count = document.createElement('span');
+      count.className = 'stage-count';
+      count.innerHTML = `<b>${s.index}</b> <span>/ 0${N}</span>`;
+      meta.append(era, count);
+
+      const year = document.createElement('div');
+      year.className = 'stage-year';
+      year.textContent = s.year;
+
+      const title = document.createElement('h2');
+      title.className = 'stage-title';
+      title.textContent = s.title;
+
+      const body = document.createElement('p');
+      body.className = 'stage-body';
+      body.textContent = s.body;
+
+      art.append(meta, year, title, body);
+      stack.append(art);
+      return art;
+    });
+
+    // ---- build rail + debug stage buttons ------------------------------------------------
+    const tickEls = STAGES.map((s, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'rail-tick';
+      b.dataset.stage = String(i);
+      b.setAttribute('aria-label', `Go to ${s.year} — ${s.era}`);
+      const mark = document.createElement('span');
+      mark.className = 'tick-mark';
+      const yr = document.createElement('span');
+      yr.className = 'tick-year';
+      yr.textContent = s.year;
+      b.append(mark, yr);
+      b.addEventListener('click', () => goStage(i));
+      railTicks.append(b);
+      return b;
+    });
+
+    const dbgEls = STAGES.map((s, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = String(i + 1).padStart(2, '0');
+      b.title = `${s.year} — ${s.era}`;
+      b.addEventListener('click', () => goStage(i));
+      debugStages.append(b);
+      return b;
+    });
+
+    // ---- scroll ↔ progress ----------------------------------------------------------------
+    const maxScroll = () => Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const readProgress = () => clamp01(window.scrollY / maxScroll());
+    let progress = readProgress();
+    let currentIdx = -1;
+
+    function goStage(i, behavior = 'smooth') {
+      // mirrors the integrated page: stage i owns the equal window [i/7, (i+1)/7);
+      // jump to the centre of that window so both copy and scene land on the act.
+      const target = ((Math.min(N - 1, Math.max(0, i)) + 0.5) / N) * maxScroll();
+      window.scrollTo({ top: target, behavior });
+    }
+    function goProgress(p, behavior = 'auto') {
+      window.scrollTo({ top: clamp01(p) * maxScroll(), behavior });
+    }
+
+    function updateOverlay(p) {
+      // The integrated page switches copy on floor(p * 7). Fade between
+      // neighbours across the last 14% of each window and hold the final act.
+      const sp = p * N;
+      const idx = Math.min(N - 1, Math.floor(sp));
+      const f = idx === N - 1 ? 0.5 : clamp01(sp - idx);
+      const t = clamp01((f - 0.86) / 0.14);
+      const blend = idx < N - 1 ? t * t * (3 - 2 * t) : 0;
+      for (let i = 0; i < N; i++) {
+        const el = stageEls[i];
+        let w = 0;
+        let off = 0;
+        if (i === idx) { w = 1 - blend; off = -blend * 22; }
+        else if (i === idx + 1) { w = blend; off = (1 - blend) * 22; }
+        const on = w > 0.004;
+        el.style.opacity = on ? w.toFixed(3) : '0';
+        el.style.visibility = on ? 'visible' : 'hidden';
+        el.style.transform = `translate3d(0, ${off.toFixed(2)}px, 0)`;
+        el.setAttribute('aria-hidden', on ? 'false' : 'true');
+      }
+
+      const active = idx;
+      if (active !== currentIdx) {
+        currentIdx = active;
+        tickEls.forEach((el, i) => el.classList.toggle('is-active', i === active));
+        dbgEls.forEach((el, i) => el.classList.toggle('is-active', i === active));
+      }
+      const pct = (p * 100).toFixed(3) + '%';
+      railFill.style.width = pct;
+      railKnob.style.left = pct;
+      if (document.activeElement !== debugRange) debugRange.value = p.toFixed(3);
+      debugOut.textContent = p.toFixed(3);
+    }
+
+    // ---- pointer parallax ------------------------------------------------------------------
+    let pointerX = 0, pointerY = 0;
+    let scene = null;
+
+    // ---- boot ------------------------------------------------------------------------------
+    if (params.has('p')) {
+      window.scrollTo({ top: clamp01(parseFloat(params.get('p')) || 0) * maxScroll(), behavior: 'auto' });
+      progress = readProgress();
+    }
+
+    let started = false;
+    function frame() {
+      if (!started) return;
+      requestAnimationFrame(frame);
+      progress = readProgress();
+      scene?.setProgress(progress);
+      updateOverlay(progress);
+    }
+
+    try {
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      scene = await createEvolutionScene(document.getElementById('evo-canvas'), {
+        reducedMotion,
+        onBackend: (b) => {
+          document.body.dataset.backend = b;
+          backendEl.textContent = b === 'webgpu' ? 'WEBGPU' : 'WEBGL 2';
+        },
+        onReady: () => {
+          document.body.dataset.ready = 'true';
+          boot.classList.add('is-done');
+          started = true;
+          requestAnimationFrame(frame);
+        },
+      });
+      window.__scene = scene;
+      window.__evo = {
+        scene,
+        stages: STAGES,
+        get progress() { return progress; },
+        goStage,
+        goProgress,
+        // deterministic inspection helper: jump scroll, snap scene, redraw copy now
+        sync: (p) => {
+          const v = clamp01(Number(p) || 0);
+          window.scrollTo(0, v * maxScroll());
+          progress = v;
+          updateOverlay(v);
+          scene.snapProgress(v);
+        },
+        setProgress: (p) => { goProgress(p); scene.setProgress(clamp01(p)); updateOverlay(clamp01(p)); },
+      };
+      scene.setProgress(progress);
+      updateOverlay(progress);
+
+      const showDebug = !clean && window.matchMedia('(min-width: 761px)').matches;
+      if (showDebug) debug.hidden = false;
+      $('#debug-close').addEventListener('click', () => { debug.hidden = true; });
+      debugRange.addEventListener('input', () => goProgress(parseFloat(debugRange.value), 'auto'));
+
+      window.addEventListener('pointermove', (e) => {
+        pointerX = (e.clientX / window.innerWidth) * 2 - 1;
+        pointerY = (e.clientY / window.innerHeight) * 2 - 1;
+        scene.setPointer(pointerX, -pointerY);
+      }, { passive: true });
+      window.addEventListener('pointerleave', () => scene.setPointer(0, 0));
+
+      window.addEventListener('keydown', (e) => {
+        if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+        if (e.key === 'd' || e.key === 'D') { if (!clean) debug.hidden = !debug.hidden; }
+        if (e.key === 'ArrowRight') { e.preventDefault(); goStage(Math.min(N - 1, Math.floor(progress * N) + 1)); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); goStage(Math.max(0, Math.floor(progress * N) - 1)); }
+      });
+
+      // late-arriving fonts can change layout height — re-seat a ?p= deep link once.
+      if (params.has('p')) {
+        document.fonts?.ready.then(() => { goProgress(progress, 'auto'); });
+      }
+    } catch (err) {
+      console.error(err);
+      document.body.dataset.ready = 'error';
+      boot.classList.add('is-error');
+      bootText.textContent = `WEBGPU INIT FAILED — ${err?.message || err}`;
+      if (backendEl) backendEl.textContent = 'OFFLINE';
+    }
+  </script>
+</body>
+</html>

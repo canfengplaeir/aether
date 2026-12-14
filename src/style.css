@@ -1,0 +1,7 @@
+/* AETHER — style entry. Fonts are loaded in main.js so they are bundled locally. */
+@import './styles/base.css';
+@import './styles/hero.css';
+@import './styles/sections.css';
+@import './styles/overlays.css';
+@import './styles/contrast.css';
+@import './styles/responsive.css';

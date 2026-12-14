@@ -1,0 +1,1136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <title>AETHER — Motion Lab / 2D Instruments</title>
+  <meta name="description" content="AETHER motion lab: three dependency-free Canvas2D instruments — the optical feed, the technology instrument plate, and the ethos sky." />
+  <style>
+    /* =====================================================================
+       AETHER — motion lab dev page
+       Self-contained styling for dev/motion.html only. Uses local font files
+       via @fontsource (imported from the module script below).
+       ===================================================================== */
+    :root {
+      --ink: #050607;
+      --ink-2: #090b0d;
+      --ink-3: #101316;
+      --paper: #eae8e1;
+      --paper-2: #f3f1eb;
+      --orange: #ff5a2e;
+      --orange-hot: #ff8a4c;
+      --amber: #ffc58a;
+      --teal: #9be8df;
+      --muted: #8d918f;
+      --rule: rgba(255, 255, 255, 0.13);
+      --rule-soft: rgba(255, 255, 255, 0.075);
+
+      --display: 'Archivo Variable', 'Archivo', 'Arial Narrow', 'Helvetica Neue', sans-serif;
+      --serif: 'Instrument Serif', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+      --body: 'Manrope Variable', 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+
+      --gutter: 60px;
+      --maxw: 1320px;
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--ink); scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(1100px 540px at 78% -120px, rgba(255, 90, 46, 0.07), transparent 62%),
+        radial-gradient(900px 600px at 0% 20%, rgba(40, 90, 100, 0.06), transparent 60%),
+        var(--ink);
+      color: var(--paper);
+      font-family: var(--body);
+      font-size: 16px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: hidden;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      pointer-events: none;
+      opacity: 0.05;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    ::selection { background: var(--orange); color: #0a0807; }
+    img, canvas { display: block; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+    p { margin: 0; }
+    h1, h2, h3 { margin: 0; font-weight: 600; }
+    :focus-visible { outline: 2px solid var(--orange-hot); outline-offset: 4px; border-radius: 2px; }
+
+    .wrap { width: min(var(--maxw), calc(100% - 2 * var(--gutter))); margin-inline: auto; }
+
+    /* ---------------------------------------------------------- top bar */
+    .topbar {
+      position: absolute;
+      inset: 0 0 auto 0;
+      z-index: 50;
+      padding: 22px 0 18px;
+    }
+    .topbar-in {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--display);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.19em;
+      font-stretch: 112%;
+    }
+    .brand-mark {
+      width: 8px;
+      height: 8px;
+      background: var(--orange);
+      transform: rotate(45deg);
+      box-shadow: 0 0 16px rgba(255, 90, 46, 0.55);
+      flex: none;
+    }
+    .brand-sub { color: rgba(234, 232, 225, 0.42); font-family: var(--mono); font-size: 8.5px; font-weight: 500; letter-spacing: 0.18em; margin-left: 1px; }
+    .topbar-mid { color: rgba(234, 232, 225, 0.46); }
+    .topbar-mid span { color: var(--orange); margin: 0 4px; }
+    .topbar-right { display: inline-flex; align-items: center; gap: 8px; color: rgba(234, 232, 225, 0.44); white-space: nowrap; }
+    .status-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--teal); box-shadow: 0 0 10px rgba(155, 232, 223, 0.7); }
+    #rm-state { color: rgba(234, 232, 225, 0.7); }
+
+    /* ------------------------------------------------------------ intro */
+    .intro { padding: 142px 0 78px; position: relative; }
+    .intro-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+      gap: 56px;
+      align-items: end;
+    }
+    .kicker, .eyebrow {
+      font-family: var(--mono);
+      font-size: 9.5px;
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(234, 232, 225, 0.46);
+    }
+    .kicker { display: inline-flex; align-items: center; gap: 12px; margin-bottom: 24px; color: rgba(234, 232, 225, 0.6); }
+    .kicker::before { content: ''; width: 26px; height: 1px; background: var(--orange); display: inline-block; }
+    .intro-h1 {
+      font-family: var(--display);
+      font-stretch: 114%;
+      font-weight: 640;
+      font-size: clamp(56px, 8.2vw, 118px);
+      line-height: 0.87;
+      letter-spacing: -0.045em;
+      text-wrap: balance;
+    }
+    .intro-h1 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -0.012em; font-size: 1.06em; color: var(--amber); padding-right: 0.04em; }
+    .intro-side { padding-bottom: 8px; max-width: 400px; justify-self: end; }
+    .intro-lede { font-size: 16px; line-height: 1.6; color: rgba(234, 232, 225, 0.78); }
+    .intro-small { margin-top: 14px; font-size: 12.5px; line-height: 1.6; color: rgba(234, 232, 225, 0.42); }
+    .intro-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid rgba(234, 232, 225, 0.18);
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-family: var(--mono);
+      font-size: 8.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(234, 232, 225, 0.68);
+      transition: border-color 0.25s, color 0.25s, background 0.25s;
+    }
+    .pill:hover { border-color: var(--orange); color: var(--paper); background: rgba(255, 90, 46, 0.07); }
+    .pill i { font-style: normal; color: var(--orange); }
+
+    .meta-row {
+      margin-top: 68px;
+      padding-top: 15px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px 30px;
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(234, 232, 225, 0.42);
+    }
+    .meta-row .meta-item { display: inline-flex; align-items: center; gap: 8px; }
+    .meta-row .meta-item::before { content: ''; width: 4px; height: 4px; border: 1px solid var(--orange); display: inline-block; transform: rotate(45deg); }
+    .meta-spacer { flex: 1 1 auto; }
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid rgba(234, 232, 225, 0.2);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-family: var(--mono);
+      font-size: 8.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(234, 232, 225, 0.62);
+      transition: border-color 0.25s, color 0.25s, background 0.25s;
+      white-space: nowrap;
+    }
+    .pill-btn:hover { border-color: var(--orange); color: var(--paper); }
+    .pill-btn[aria-pressed='true'] { border-color: var(--teal); color: var(--teal); background: rgba(155, 232, 223, 0.06); }
+
+    /* --------------------------------------------------------- sections */
+    .sec { padding: 34px 0 104px; position: relative; }
+    .sec-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 24px;
+      border-top: 1px solid var(--rule);
+      padding-top: 14px;
+      margin-bottom: 56px;
+      font-family: var(--mono);
+      font-size: 9.5px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(234, 232, 225, 0.5);
+    }
+    .sec-head .tag { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .sec-head .num { color: var(--orange); }
+    .sec-head .slash { color: rgba(234, 232, 225, 0.25); }
+    .sec-head .api { color: rgba(234, 232, 225, 0.34); letter-spacing: 0.06em; text-transform: none; font-size: 10px; white-space: nowrap; }
+
+    .h2 {
+      font-family: var(--display);
+      font-stretch: 110%;
+      font-weight: 620;
+      font-size: clamp(36px, 4.35vw, 62px);
+      line-height: 0.96;
+      letter-spacing: -0.04em;
+      text-wrap: balance;
+    }
+    .h2 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -0.012em; font-size: 1.07em; padding-right: 0.03em; }
+    .h2 .dot { color: var(--orange); }
+    .lede { font-size: 15px; line-height: 1.68; color: rgba(234, 232, 225, 0.62); max-width: 42ch; margin-top: 22px; }
+
+    /* ----------------------------------------------------------- signal */
+    .signal-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+      gap: 52px;
+      align-items: center;
+    }
+    .signal-copy .eyebrow { margin-bottom: 18px; }
+    .signal-copy .h2 { margin-bottom: 0; font-size: clamp(34px, 3.78vw, 54px); }
+    .signal-copy .h2 em { color: var(--amber); }
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 30px;
+      padding-top: 18px;
+      border-top: 1px solid var(--rule);
+    }
+    .stat-row .v { font-family: var(--display); font-stretch: 108%; font-size: 27px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; }
+    .stat-row .v small { font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.12em; color: rgba(234, 232, 225, 0.42); margin-left: 4px; text-transform: uppercase; }
+    .stat-row .k { font-family: var(--mono); font-size: 8px; letter-spacing: 0.13em; text-transform: uppercase; color: rgba(234, 232, 225, 0.4); margin-top: 8px; }
+    .notes { margin-top: 28px; display: grid; gap: 7px; }
+    .notes li {
+      list-style: none;
+      position: relative;
+      padding-left: 20px;
+      font-family: var(--mono);
+      font-size: 9px;
+      line-height: 1.55;
+      letter-spacing: 0.07em;
+      color: rgba(234, 232, 225, 0.46);
+    }
+    .notes li::before { content: ''; position: absolute; left: 0; top: 0.82em; width: 10px; height: 1px; background: var(--orange); }
+    .notes code { color: rgba(234, 232, 225, 0.74); font-family: inherit; }
+
+    .signal-col { min-width: 0; }
+    .feed-card {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(234, 232, 225, 0.15);
+      background: #050607;
+      box-shadow:
+        0 50px 100px -50px rgba(0, 0, 0, 0.9),
+        0 0 0 1px rgba(0, 0, 0, 0.6),
+        0 0 90px -40px rgba(255, 100, 52, 0.32);
+      isolation: isolate;
+    }
+    .feed-card canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .feed-ui {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(14px, 2vw, 22px) clamp(14px, 2.1vw, 24px);
+      pointer-events: none;
+      background:
+        linear-gradient(180deg, rgba(4, 5, 6, 0.5), rgba(4, 5, 6, 0) 22%),
+        linear-gradient(0deg, rgba(4, 5, 6, 0.62), rgba(4, 5, 6, 0) 24%);
+    }
+    .feed-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .feed-cap { font-family: var(--mono); font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(234, 232, 225, 0.8); line-height: 1.5; }
+    .feed-live {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--mono);
+      font-size: 8.5px;
+      letter-spacing: 0.18em;
+      color: rgba(234, 232, 225, 0.55);
+      white-space: nowrap;
+    }
+    .feed-live i { width: 5px; height: 5px; border-radius: 50%; background: rgba(234, 232, 225, 0.45); }
+    .feed-live.is-live { color: var(--paper); }
+    .feed-live.is-live i { background: var(--orange-hot); box-shadow: 0 0 10px rgba(255, 138, 76, 0.9); animation: livepulse 2.2s ease-in-out infinite; }
+    @keyframes livepulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    .feed-clock { font-family: var(--mono); font-size: 9px; letter-spacing: 0.13em; color: rgba(234, 232, 225, 0.62); white-space: nowrap; }
+    .feed-btn {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 34px;
+      padding: 0 13px 0 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(234, 232, 225, 0.28);
+      background: rgba(6, 7, 9, 0.5);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      font-family: var(--mono);
+      font-size: 8.5px;
+      letter-spacing: 0.15em;
+      color: rgba(234, 232, 225, 0.86);
+      transition: border-color 0.25s, background 0.25s, color 0.25s;
+      white-space: nowrap;
+    }
+    .feed-btn:hover { border-color: var(--orange-hot); background: rgba(20, 12, 9, 0.7); }
+    .feed-btn svg { width: 10px; height: 10px; fill: currentColor; flex: none; }
+    .feed-btn .ico-play { display: none; }
+    .feed-btn[data-state='paused'] .ico-pause { display: none; }
+    .feed-btn[data-state='paused'] .ico-play { display: block; }
+    .feed-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 13px;
+      padding: 0 3px;
+      font-family: var(--mono);
+      font-size: 8px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(234, 232, 225, 0.34);
+    }
+
+    /* ------------------------------------------------------------- tech */
+    .tech-intro { display: flex; align-items: flex-end; justify-content: space-between; gap: 48px; flex-wrap: wrap; margin-bottom: 34px; }
+    .tech-intro .eyebrow { margin-bottom: 16px; }
+    .tech-intro .lede { margin-top: 0; max-width: 40ch; padding-bottom: 5px; }
+    .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--rule); }
+    .tab {
+      position: relative;
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      text-align: left;
+      padding: 18px 22px 19px 0;
+      color: rgba(234, 232, 225, 0.4);
+      transition: color 0.3s;
+      border-bottom: 1px solid var(--rule-soft);
+    }
+    .tab + .tab { padding-left: 22px; border-left: 1px solid var(--rule-soft); }
+    .tab .tab-idx { font-family: var(--mono); font-size: 9px; letter-spacing: 0.12em; color: rgba(234, 232, 225, 0.34); transition: color 0.3s; padding-top: 4px; }
+    .tab .tab-name { font-family: var(--display); font-stretch: 108%; font-size: clamp(19px, 1.85vw, 26px); font-weight: 580; letter-spacing: -0.028em; line-height: 1.08; }
+    .tab .tab-name em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -0.01em; font-size: 1.08em; }
+    .tab .tab-mark { margin-left: auto; font-family: var(--mono); font-size: 12px; opacity: 0; transform: translate(-4px, 4px); transition: opacity 0.3s, transform 0.3s; color: var(--orange-hot); align-self: center; }
+    .tab:hover { color: rgba(234, 232, 225, 0.8); }
+    .tab.is-active { color: var(--paper); }
+    .tab.is-active .tab-idx { color: var(--orange); }
+    .tab.is-active .tab-mark { opacity: 1; transform: translate(0, 0); }
+    .tab::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: var(--orange);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tab.is-active::after { transform: scaleX(1); }
+
+    .tech-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.84fr) minmax(0, 620px);
+      gap: clamp(30px, 5vw, 76px);
+      align-items: start;
+      margin-top: 40px;
+    }
+    .tech-copy { padding-top: 10px; min-width: 0; }
+    .stat-big {
+      font-family: var(--display);
+      font-stretch: 112%;
+      font-weight: 640;
+      font-size: clamp(68px, 7.4vw, 104px);
+      line-height: 0.84;
+      letter-spacing: -0.05em;
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .stat-big .stat-dot { width: 10px; height: 10px; background: var(--orange); border-radius: 50%; flex: none; margin-bottom: 0.16em; }
+    .stat-cap { margin-top: 18px; font-family: var(--mono); font-size: 9px; letter-spacing: 0.17em; text-transform: uppercase; color: var(--amber); }
+    .tech-copy h3 { margin-top: 32px; font-family: var(--display); font-stretch: 108%; font-size: clamp(24px, 2.4vw, 32px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.05; }
+    .tech-copy .tech-body { margin-top: 14px; font-size: 14.5px; line-height: 1.68; color: rgba(234, 232, 225, 0.62); max-width: 42ch; }
+    .diag { list-style: none; margin: 30px 0 0; padding: 0; border-top: 1px solid var(--rule); max-width: 380px; }
+    .diag li {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--rule-soft);
+      font-family: var(--mono);
+      font-size: 8.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(234, 232, 225, 0.56);
+    }
+    .diag li::before { content: ''; width: 4px; height: 4px; border: 1px solid var(--orange); transform: rotate(45deg); flex: none; }
+    .diag li .diag-k { margin-left: auto; color: rgba(234, 232, 225, 0.28); letter-spacing: 0.1em; }
+
+    .swap { animation: swapin 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    @keyframes swapin { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .tech-card {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 620 / 560;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid rgba(234, 232, 225, 0.14);
+      background: #07090b;
+      box-shadow:
+        0 60px 120px -60px rgba(0, 0, 0, 0.95),
+        0 0 0 1px rgba(0, 0, 0, 0.55),
+        0 0 110px -60px rgba(255, 100, 52, 0.28);
+      isolation: isolate;
+    }
+    .tech-card canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .tech-card-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 13px;
+      padding: 0 3px;
+      font-family: var(--mono);
+      font-size: 8px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(234, 232, 225, 0.34);
+    }
+
+    /* ------------------------------------------------------------ ethos */
+    .ethos { position: relative; height: 190vh; background: var(--ink); }
+    .ethos-sticky { position: sticky; top: 0; height: 100svh; overflow: hidden; isolation: isolate; }
+    .ethos-sticky canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .ethos-ui { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+    .ethos-inner {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding-top: clamp(78px, 10.2vh, 108px);
+      padding-bottom: clamp(22px, 4.4vh, 42px);
+    }
+    .ethos-top { max-width: 860px; }
+    .ethos-top .eyebrow { color: rgba(255, 197, 138, 0.72); display: inline-flex; align-items: center; gap: 12px; }
+    .ethos-top .eyebrow::before { content: ''; width: 26px; height: 1px; background: var(--orange); display: inline-block; }
+    .ethos-h2 {
+      margin-top: 20px;
+      font-family: var(--display);
+      font-stretch: 112%;
+      font-weight: 640;
+      font-size: clamp(48px, 7.7vw, 114px);
+      line-height: 0.87;
+      letter-spacing: -0.045em;
+      text-shadow: 0 2px 40px rgba(5, 6, 7, 0.45);
+      text-wrap: balance;
+    }
+    .ethos-h2 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -0.012em; font-size: 1.06em; color: var(--amber); padding-right: 0.04em; }
+    .ethos-lede { margin-top: clamp(18px, 2.5vh, 26px); max-width: 49ch; font-size: clamp(14.5px, 1.24vw, 17px); line-height: 1.62; color: rgba(234, 232, 225, 0.78); text-shadow: 0 1px 18px rgba(5, 6, 7, 0.6); }
+    .ethos-low { display: flex; flex-direction: column; gap: 15px; max-width: 780px; }
+    .commit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .commit {
+      pointer-events: auto;
+      background: linear-gradient(180deg, rgba(16, 17, 18, 0.66), rgba(9, 10, 11, 0.58));
+      border: 1px solid rgba(234, 232, 225, 0.17);
+      border-radius: 18px;
+      padding: 17px 21px 17px;
+      backdrop-filter: blur(16px) saturate(1.05);
+      -webkit-backdrop-filter: blur(16px) saturate(1.05);
+      box-shadow: 0 24px 50px -30px rgba(0, 0, 0, 0.8);
+    }
+    .commit-num { display: flex; align-items: baseline; gap: 3px; font-family: var(--display); font-stretch: 110%; font-weight: 620; font-size: clamp(30px, 2.8vw, 38px); line-height: 1; letter-spacing: -0.035em; }
+    .commit-num span { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 0.72em; color: var(--amber); letter-spacing: 0; }
+    .commit-t { margin-top: 9px; font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--amber); }
+    .commit p { margin-top: 6px; font-size: 12px; line-height: 1.55; color: rgba(234, 232, 225, 0.66); max-width: 40ch; }
+    .pull { font-family: var(--serif); font-style: italic; font-size: clamp(20px, 2vw, 28px); line-height: 1.2; color: rgba(234, 232, 225, 0.9); letter-spacing: 0.005em; text-shadow: 0 1px 20px rgba(5, 6, 7, 0.55); }
+    .pull::before { content: '—'; font-family: var(--mono); font-style: normal; font-size: 10px; color: var(--orange); margin-right: 12px; vertical-align: 0.28em; letter-spacing: 0; }
+
+    .ethos-tools {
+      position: absolute;
+      z-index: 5;
+      top: clamp(22px, 3.2vh, 34px);
+      right: max(var(--gutter), calc((100vw - var(--maxw)) / 2));
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-family: var(--mono);
+      font-size: 8.5px;
+      letter-spacing: 0.14em;
+      color: rgba(234, 232, 225, 0.48);
+      text-transform: uppercase;
+    }
+    .ethos-tools .pill-btn { background: rgba(6, 7, 9, 0.4); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+    .ethos-progress { min-width: 54px; text-align: right; color: rgba(234, 232, 225, 0.52); font-variant-numeric: tabular-nums; }
+
+    .guides { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; transition: opacity 0.3s ease; }
+    body.show-guides .guides { opacity: 1; }
+    .g-safe { position: absolute; inset: 0 0 auto 0; height: 60%; border-bottom: 1px dashed rgba(155, 232, 223, 0.6); background: linear-gradient(180deg, rgba(155, 232, 223, 0.055), rgba(155, 232, 223, 0.012)); }
+    .g-col { position: absolute; top: 0; bottom: 0; left: 58%; border-left: 1px dashed rgba(234, 232, 225, 0.26); }
+    .g-label { position: absolute; font-family: var(--mono); font-size: 8px; letter-spacing: 0.16em; text-transform: uppercase; }
+    .g-label.safe { right: var(--gutter); top: calc(60% - 20px); color: var(--teal); }
+    .g-label.col { left: calc(58% + 10px); top: 92px; color: rgba(234, 232, 225, 0.55); writing-mode: vertical-rl; }
+    .g-label.sun { right: var(--gutter); bottom: 16px; color: var(--amber); }
+    body.show-guides .ethos-top, body.show-guides .ethos-low { outline: 1px dashed rgba(255, 197, 138, 0.42); outline-offset: 12px; }
+
+    /* ----------------------------------------------------------- footer */
+    .foot { position: relative; z-index: 2; background: var(--ink); border-top: 1px solid var(--rule); padding: 66px 0 34px; }
+    .foot-grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 48px; }
+    .foot .brand { margin-bottom: 16px; }
+    .foot p { font-size: 12.5px; line-height: 1.6; color: rgba(234, 232, 225, 0.46); max-width: 34ch; }
+    .foot-h { font-family: var(--mono); font-size: 8.5px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(234, 232, 225, 0.36); margin-bottom: 12px; }
+    .foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-family: var(--mono); font-size: 9px; letter-spacing: 0.06em; color: rgba(234, 232, 225, 0.58); }
+    .foot ul code { font-family: inherit; color: rgba(234, 232, 225, 0.78); }
+    .foot-bottom { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 46px; padding-top: 16px; border-top: 1px solid var(--rule-soft); font-family: var(--mono); font-size: 8px; letter-spacing: 0.13em; text-transform: uppercase; color: rgba(234, 232, 225, 0.32); }
+
+    .error-banner {
+      position: fixed;
+      left: 20px;
+      bottom: 20px;
+      z-index: 1000;
+      max-width: 420px;
+      background: #2a0d08;
+      border: 1px solid var(--orange);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--paper);
+    }
+
+    /* ------------------------------------------------------- responsive */
+    @media (max-width: 1100px) {
+      :root { --gutter: 40px; }
+      .signal-grid { gap: 44px; }
+      .tech-grid { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr); }
+    }
+    @media (max-width: 880px) {
+      :root { --gutter: 22px; }
+      .topbar-mid { display: none; }
+      .intro { padding: 112px 0 56px; }
+      .intro-grid { grid-template-columns: minmax(0, 1fr); gap: 30px; align-items: start; }
+      .intro-grid > * { min-width: 0; }
+      .intro-side { justify-self: start; max-width: 480px; padding-bottom: 0; }
+      .meta-row { margin-top: 44px; gap: 10px 18px; }
+      .meta-spacer { display: none; }
+      .sec { padding: 22px 0 74px; }
+      .sec-head { margin-bottom: 36px; flex-direction: column; gap: 8px; }
+      .sec-head .api { white-space: normal; }
+      .signal-grid { grid-template-columns: minmax(0, 1fr); gap: 38px; }
+      .signal-grid > * { min-width: 0; }
+      .signal-copy { max-width: 560px; }
+      .tech-intro { gap: 22px; margin-bottom: 24px; }
+      .tabs { grid-template-columns: 1fr; }
+      .tab { padding: 14px 4px; align-items: center; gap: 12px; border-bottom: 1px solid var(--rule-soft); }
+      .tab + .tab { padding-left: 4px; border-left: 0; }
+      .tab .tab-idx { padding-top: 0; }
+      .tab .tab-mark { opacity: 0.35; transform: none; }
+      .tab.is-active .tab-mark { opacity: 1; }
+      .tab::after { left: 0; right: auto; width: 100%; }
+      .tech-grid { grid-template-columns: minmax(0, 1fr); gap: 34px; margin-top: 28px; }
+      .tech-grid > * { min-width: 0; }
+      .tech-card { order: 1; aspect-ratio: 350 / 390; }
+      .tech-card-meta { order: 2; margin-top: 10px; }
+      .tech-copy { order: 3; padding-top: 0; }
+      .tech-copy h3 { margin-top: 26px; }
+      .diag { margin-top: 24px; }
+      .ethos-tools { top: 18px; gap: 10px; }
+      .ethos-inner { padding-top: 62px; padding-bottom: 18px; }
+      .ethos-top .eyebrow { margin-top: 22px; }
+      .ethos-low { max-width: 100%; gap: 12px; }
+      .g-label.safe { top: calc(60% - 22px); }
+      .g-label.col { display: none; }
+      .g-col { left: 66%; }
+      .foot-grid { grid-template-columns: 1fr 1fr; gap: 30px; }
+      .foot-grid > :first-child { grid-column: 1 / -1; }
+    }
+    @media (max-width: 560px) {
+      :root { --gutter: 20px; }
+      /* overlay-style scrollbar for clean 390px captures (matches phones) */
+      html { scrollbar-width: none; }
+      html::-webkit-scrollbar { display: none; width: 0; height: 0; }
+      .topbar { padding: 18px 0 12px; }
+      .brand { font-size: 12px; gap: 8px; }
+      .brand-sub { display: none; }
+      .topbar-right { font-size: 8px; letter-spacing: 0.1em; gap: 6px; }
+      .intro { padding: 96px 0 44px; }
+      .intro-h1 { font-size: clamp(42px, 14.4vw, 64px); }
+      .intro-lede { font-size: 14.5px; }
+      .intro-actions { margin-top: 16px; }
+      .meta-row { font-size: 8px; gap: 8px 14px; }
+      .meta-row .meta-item:nth-child(3), .meta-row .meta-item:nth-child(4) { display: none; }
+      .h2 { font-size: clamp(33px, 9.8vw, 44px); }
+      .lede { font-size: 14px; margin-top: 16px; }
+      .stat-row { gap: 10px; margin-top: 22px; padding-top: 14px; }
+      .stat-row .v { font-size: 21px; }
+      .stat-row .v small { display: block; margin: 4px 0 0; }
+      .stat-row .k { font-size: 7px; }
+      .notes { margin-top: 20px; }
+      .feed-card { border-radius: 16px; }
+      .feed-ui { padding: 12px 13px; }
+      .feed-cap { font-size: 7.5px; letter-spacing: 0.12em; max-width: 68%; }
+      .feed-live { font-size: 7.5px; }
+      .feed-clock { font-size: 7.5px; letter-spacing: 0.08em; }
+      .feed-btn { height: 30px; padding: 0 10px 0 8px; font-size: 7.5px; }
+      .feed-meta { font-size: 7px; flex-direction: column; gap: 4px; }
+      .tech-card { border-radius: 18px; }
+      .stat-big { font-size: clamp(64px, 20vw, 84px); }
+      .tech-copy .tech-body { font-size: 13.5px; }
+      .ethos-h2 { font-size: clamp(42px, 12.3vw, 56px); }
+      .ethos-lede { font-size: 13.5px; line-height: 1.58; max-width: 36ch; }
+      .commit-grid { gap: 9px; }
+      .commit { padding: 12px 13px; border-radius: 14px; }
+      .commit-num { font-size: 26px; }
+      .commit-t { font-size: 7px; letter-spacing: 0.12em; margin-top: 6px; }
+      .commit p { font-size: 10.5px; line-height: 1.48; margin-top: 4px; }
+      .pull { font-size: 19px; }
+      .ethos-tools { right: 14px; font-size: 7px; gap: 7px; }
+      .ethos-progress { min-width: 0; }
+      .g-label { font-size: 7px; }
+      .foot-grid { grid-template-columns: 1fr; gap: 26px; }
+      .foot { padding: 48px 0 26px; }
+    }
+    @media (max-height: 720px) and (min-width: 881px) {
+      .ethos-inner { padding-top: 74px; padding-bottom: 20px; }
+      .ethos-h2 { font-size: clamp(46px, 6.6vw, 86px); }
+      .ethos-lede { margin-top: 14px; }
+      .commit { padding: 12px 18px; }
+      .commit p { font-size: 11px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+    }
+  </style>
+</head>
+<body data-ready="false">
+
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <a class="brand" href="#top" aria-label="Aether Motion Lab, back to top">
+        <span class="brand-mark" aria-hidden="true"></span>
+        AETHER <span class="brand-sub">STELLAR SYSTEMS</span>
+      </a>
+      <div class="topbar-mid">MOTION LAB <span>/</span> 2D INSTRUMENTS</div>
+      <div class="topbar-right"><span class="status-dot" aria-hidden="true"></span> DEV BUILD 04 — <span id="rm-state">FULL MOTION</span></div>
+    </div>
+  </header>
+
+  <main id="main">
+
+    <!-- ============================================================ intro -->
+    <section class="intro" id="top">
+      <div class="wrap">
+        <div class="intro-grid">
+          <div>
+            <p class="kicker">AETHER — MOTION LAB / 2D INSTRUMENTS</p>
+            <h1 class="intro-h1">Instruments<br>of <em>light.</em></h1>
+          </div>
+          <div class="intro-side">
+            <p class="intro-lede">Three dependency-free Canvas2D instruments for the AETHER experience — an optical feed for the Premise, a three-mode laboratory plate for Technology, and a planetary dawn for Ethos.</p>
+            <p class="intro-small">Every frame is procedural. No images, no libraries, no external requests. Built to pause, resume, and be read against.</p>
+            <nav class="intro-actions" aria-label="Sections">
+              <a class="pill" href="#signal"><i>01</i> OPTICAL FEED</a>
+              <a class="pill" href="#tech"><i>02</i> INSTRUMENT LAB</a>
+              <a class="pill" href="#ethos"><i>03</i> ETHOS SKY</a>
+            </nav>
+          </div>
+        </div>
+        <div class="meta-row">
+          <span class="meta-item">3 MODULES · 0 DEPENDENCIES</span>
+          <span class="meta-item">CANVAS 2D · RESIZEOBSERVER</span>
+          <span class="meta-item">PAUSES OFFSCREEN / HIDDEN</span>
+          <span class="meta-item">DPR CAP 1.5 / 1.25</span>
+          <span class="meta-spacer"></span>
+          <button class="pill-btn" id="reduced-toggle" type="button" aria-pressed="false">SIMULATE REDUCED MOTION</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================== signal -->
+    <section class="sec" id="signal" aria-labelledby="signal-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="tag"><span class="num">01</span><span class="slash">/</span> PREMISE — OPTICAL FEED</span>
+          <span class="api">createSignalFeed(canvas, opts)</span>
+        </div>
+        <div class="signal-grid">
+          <div class="signal-copy">
+            <p class="eyebrow">01 — THE PREMISE</p>
+            <h2 class="h2" id="signal-title">The <em>quiet engine</em><br>of the interstellar age<span class="dot">.</span></h2>
+            <p class="lede">We were never meant to live in one star’s light. Aether builds compact, self-sustaining power systems for the long crossing — not louder, not heavier. Just endlessly there.</p>
+            <div class="stat-row">
+              <div><div class="v">40<small>yrs</small></div><div class="k">Continuous burn</div></div>
+              <div><div class="v">8.6<small>GW</small></div><div class="k">Peak output</div></div>
+              <div><div class="v">2.4<small>kg</small></div><div class="k">Total mass</div></div>
+            </div>
+            <ul class="notes">
+              <li><code>toggle() · setPlaying(bool) · isPlaying</code> — real transport state</li>
+              <li><code>onTimecode(clock)</code> — DOM timecode is driven from the feed clock</li>
+              <li>Pauses offscreen, on <code>document.hidden</code>, and via <code>setVisible(false)</code></li>
+              <li>Reduced motion: opens on a composed still; play is still available</li>
+            </ul>
+          </div>
+
+          <div class="signal-col">
+            <figure class="feed-card" id="signal-card" style="margin:0">
+              <canvas id="signal-canvas" role="img" aria-label="Optical feed: a total eclipse rising over the dark limb of a planet, with a glowing corona, drifting dust and a slow tracker ring."></canvas>
+              <div class="feed-ui">
+                <div class="feed-row">
+                  <span class="feed-cap">OPTICAL FEED — HELIOS TEST RANGE 07</span>
+                  <span class="feed-live" id="signal-live"><i aria-hidden="true"></i> LIVE</span>
+                </div>
+                <div class="feed-row">
+                  <span class="feed-clock" id="signal-clock">2189.11.03 / 04:17:03 UTC</span>
+                  <button class="feed-btn" id="signal-toggle" type="button" data-state="playing" aria-label="Pause optical feed">
+                    <svg class="ico-pause" viewBox="0 0 10 10" aria-hidden="true"><rect x="1.5" y="1" width="2.4" height="8"/><rect x="6.1" y="1" width="2.4" height="8"/></svg>
+                    <svg class="ico-play" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 1.1 9 5 2 8.9Z"/></svg>
+                    <span class="label">PAUSE FEED</span>
+                  </button>
+                </div>
+              </div>
+            </figure>
+            <div class="feed-meta">
+              <span>FIG. 01 — ECLIPSE OVER THE HELIOS LIMB / HELIOS-07</span>
+              <span>CANVAS 2D · 16:10 · SEAMLESS LOOP</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================= tech -->
+    <section class="sec" id="tech" aria-labelledby="tech-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="tag"><span class="num">02</span><span class="slash">/</span> TECHNOLOGY — INSTRUMENT LAB</span>
+          <span class="api">createTechLab(canvas, opts) → setMode(0|1|2)</span>
+        </div>
+        <div class="tech-intro">
+          <div>
+            <p class="eyebrow">02 — THE TECHNOLOGY</p>
+            <h2 class="h2" id="tech-title">Engineered to be <em>forgotten<span class="dot">.</span></em></h2>
+          </div>
+          <p class="lede">The best engine is the one you never think about. Everything we make is built to disappear into the background of your life — and stay there for forty years.</p>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Technology instruments">
+          <button class="tab is-active" id="tab-0" role="tab" aria-selected="true" aria-controls="tech-panel" tabindex="0" data-mode="0" type="button">
+            <span class="tab-idx">01</span><span class="tab-name">Ignition, <em>held still</em></span><span class="tab-mark" aria-hidden="true">↗</span>
+          </button>
+          <button class="tab" id="tab-1" role="tab" aria-selected="false" aria-controls="tech-panel" tabindex="-1" data-mode="1" type="button">
+            <span class="tab-idx">02</span><span class="tab-name">Precision at <em>scale</em></span><span class="tab-mark" aria-hidden="true">↗</span>
+          </button>
+          <button class="tab" id="tab-2" role="tab" aria-selected="false" aria-controls="tech-panel" tabindex="-1" data-mode="2" type="button">
+            <span class="tab-idx">03</span><span class="tab-name">Endurance, <em>proven</em></span><span class="tab-mark" aria-hidden="true">↗</span>
+          </button>
+        </div>
+
+        <div class="tech-grid" id="tech-panel" role="tabpanel" aria-labelledby="tab-0">
+          <div class="tech-copy" id="tech-copy">
+            <div class="stat-big"><span id="tech-stat">512+</span><span class="stat-dot" aria-hidden="true"></span></div>
+            <div class="stat-cap" id="tech-stat-label">Containment geometries tested</div>
+            <h3 id="tech-title-copy">Holding a star still.</h3>
+            <p class="tech-body" id="tech-body">Five hundred and twelve ways to hold a star still. Eleven made it into every Helios lattice. The rest taught us exactly where the edge was.</p>
+            <ul class="diag" id="tech-diag"></ul>
+          </div>
+
+          <div>
+            <div class="tech-card">
+              <canvas id="tech-canvas" role="img" aria-label="Aether instrument plate: containment field geometry."></canvas>
+            </div>
+            <div class="tech-card-meta">
+              <span id="tech-meta-left">PLATE 01 — CONTAINMENT GEOMETRY 0412</span>
+              <span id="tech-meta-right">INSTRUMENT 01 / 03 · LIVE SIMULATION</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================ ethos -->
+    <section class="ethos" id="ethos" aria-labelledby="ethos-title">
+      <div class="ethos-sticky">
+        <canvas id="ethos-canvas" aria-hidden="true"></canvas>
+
+        <div class="ethos-ui">
+          <div class="wrap ethos-inner">
+            <div class="ethos-top">
+              <p class="eyebrow">06 — ETHOS</p>
+              <h2 class="ethos-h2" id="ethos-title">A future that<br><em>gives back.</em></h2>
+              <p class="ethos-lede">A star does not burn its world to keep its light. Neither do we. Every Helios Core is built inside a closed loop, recovered at end of life, and reborn — again, and again, and again.</p>
+            </div>
+            <div class="ethos-low">
+              <div class="commit-grid">
+                <article class="commit">
+                  <div class="commit-num">98.6<span>%</span></div>
+                  <div class="commit-t">Closed-loop recovery</div>
+                  <p>Nearly every gram of every retired core returns to the lattice. Nothing is taken from the next generation to power this one.</p>
+                </article>
+                <article class="commit">
+                  <div class="commit-num">1.4<span>×</span></div>
+                  <div class="commit-t">More returned than taken</div>
+                  <p>Aether’s entire chain returns 1.4 times the energy it draws. The account has been positive since 2101.</p>
+                </article>
+              </div>
+              <p class="pull">The long view is the only view we take.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="guides" aria-hidden="true">
+          <div class="g-safe"></div>
+          <div class="g-col"></div>
+          <span class="g-label safe">TYPE-SAFE FIELD — TOP 60%</span>
+          <span class="g-label col">TYPE COLUMN — LEFT 58%</span>
+          <span class="g-label sun">SUN FIELD — LOWER THIRD / PARALLAX</span>
+        </div>
+
+        <div class="ethos-tools">
+          <span class="ethos-progress" id="ethos-progress">P 0.51</span>
+          <button class="pill-btn" id="guides-toggle" type="button" aria-pressed="false">SAFE ZONES</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============================================================= footer -->
+  <footer class="foot">
+    <div class="wrap">
+      <div class="foot-grid">
+        <div>
+          <div class="brand"><span class="brand-mark" aria-hidden="true"></span> AETHER <span class="brand-sub">STELLAR SYSTEMS</span></div>
+          <p>Motion lab — three 2D instruments for the AETHER experience. Dev build, Canvas2D only, no external runtime assets.</p>
+        </div>
+        <div>
+          <div class="foot-h">Module APIs</div>
+          <ul>
+            <li><code>createSignalFeed(canvas, { reducedMotion, onTimecode })</code></li>
+            <li><code>→ { toggle, setPlaying, isPlaying, setVisible, dispose }</code></li>
+            <li><code>createTechLab(canvas, { reducedMotion })</code></li>
+            <li><code>→ { setMode, setVisible, dispose }</code></li>
+            <li><code>createEthosSky(canvas, { reducedMotion })</code></li>
+            <li><code>→ { setProgress, setVisible, dispose }</code></li>
+          </ul>
+        </div>
+        <div>
+          <div class="foot-h">Test matrix</div>
+          <ul>
+            <li>1440 × 900 — desktop reference</li>
+            <li>390 × 844 — mobile reference</li>
+            <li>prefers-reduced-motion — stills / paused</li>
+            <li>IntersectionObserver pause · tab-hidden pause</li>
+            <li>ResizeObserver · DPR 1.5 / 1.25 caps</li>
+          </ul>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <span>© 2189 AETHER STELLAR SYSTEMS — DEV / MOTION.HTML</span>
+        <span>WINDOW.__MOTION — { SIGNAL, TECH, ETHOS }</span>
+        <span>L2 / 47.2°N · 04:17 UTC</span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module">
+    import '@fontsource-variable/archivo/wdth.css';
+    import '@fontsource-variable/manrope/index.css';
+    import '@fontsource-variable/jetbrains-mono/index.css';
+    import '@fontsource/instrument-serif/400-italic.css';
+    import { TECH_TABS } from '../src/data.js';
+    import { createSignalFeed } from '../src/scenes/signal.js';
+    import { createTechLab } from '../src/scenes/tech.js';
+    import { createEthosSky } from '../src/scenes/ethos.js';
+
+    window.__motionErrors = [];
+    window.addEventListener('error', (e) => {
+      window.__motionErrors.push(String(e.message || e.error || e));
+    });
+    window.addEventListener('unhandledrejection', (e) => {
+      window.__motionErrors.push(String((e.reason && e.reason.message) || e.reason || e));
+    });
+
+    const $ = (sel) => document.querySelector(sel);
+    const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+
+    const forceReduced = new URLSearchParams(location.search).has('reduced');
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const motionOpts = forceReduced ? { reducedMotion: true } : {};
+
+    function paintReducedState() {
+      const el = $('#rm-state');
+      if (forceReduced) el.textContent = 'REDUCED · FORCED';
+      else if (mq.matches) el.textContent = 'REDUCED MOTION';
+      else el.textContent = 'FULL MOTION';
+      const btn = $('#reduced-toggle');
+      if (btn) {
+        const on = forceReduced || mq.matches;
+        btn.setAttribute('aria-pressed', String(on));
+        btn.textContent = on ? 'REDUCED MOTION ON — RESET' : 'SIMULATE REDUCED MOTION';
+      }
+    }
+    paintReducedState();
+    mq.addEventListener?.('change', () => {
+      paintReducedState();
+      setTimeout(() => syncSignalUI?.(), 80);
+    });
+    $('#reduced-toggle')?.addEventListener('click', () => {
+      const url = new URL(location.href);
+      if (url.searchParams.has('reduced')) url.searchParams.delete('reduced');
+      else url.searchParams.set('reduced', '1');
+      location.href = url.toString();
+    });
+
+    let signalFeed = null;
+    let techLab = null;
+    let ethosSky = null;
+
+    /* ---------------------------------------------------------- signal UI */
+    const liveEl = $('#signal-live');
+    const clockEl = $('#signal-clock');
+    const sigToggle = $('#signal-toggle');
+
+    function syncSignalUI() {
+      if (!signalFeed) return;
+      const playing = signalFeed.isPlaying;
+      liveEl.classList.toggle('is-live', playing);
+      liveEl.innerHTML = `<i aria-hidden="true"></i> ${playing ? 'LIVE' : 'PAUSED'}`;
+      sigToggle.dataset.state = playing ? 'playing' : 'paused';
+      sigToggle.setAttribute('aria-label', playing ? 'Pause optical feed' : 'Play optical feed');
+      sigToggle.setAttribute('aria-pressed', String(!playing));
+      sigToggle.querySelector('.label').textContent = playing ? 'PAUSE FEED' : 'PLAY FEED';
+      const canvas = $('#signal-canvas');
+      canvas.setAttribute(
+        'aria-label',
+        playing
+          ? 'Optical feed, playing: a total eclipse rising over the dark limb of a planet, with a glowing corona and drifting dust.'
+          : 'Optical feed, paused: a total eclipse rising over the dark limb of a planet, with a glowing corona and drifting dust.'
+      );
+    }
+
+    /* ------------------------------------------------------------ tech UI */
+    const tabs = [...document.querySelectorAll('.tab')];
+    const techCopy = $('#tech-copy');
+    const tabPanel = $('#tech-panel');
+    let currentMode = 0;
+
+    function paintTechCopy(i) {
+      const tab = TECH_TABS[i];
+      $('#tech-stat').textContent = tab.stat;
+      $('#tech-stat-label').textContent = tab.statLabel;
+      $('#tech-title-copy').textContent = tab.title;
+      $('#tech-body').textContent = tab.body;
+      const diag = $('#tech-diag');
+      diag.innerHTML = '';
+      tab.diagnostics.forEach((d, k) => {
+        const li = document.createElement('li');
+        const span = document.createElement('span');
+        span.textContent = d;
+        const key = document.createElement('span');
+        key.className = 'diag-k';
+        key.textContent = `0${k + 1}`;
+        li.append(span, key);
+        diag.append(li);
+      });
+      const metaLeft = ['PLATE 01 — CONTAINMENT GEOMETRY 0412', 'PLATE 02 — RADIAL ARRAY 0311', 'PLATE 03 — LONG-BURN TRIAL 0415'];
+      const metaRight = ['INSTRUMENT 01 / 03 · FIELD', 'INSTRUMENT 02 / 03 · FOUNDRY', 'INSTRUMENT 03 / 03 · ENDURANCE'];
+      $('#tech-meta-left').textContent = metaLeft[i];
+      $('#tech-meta-right').textContent = metaRight[i];
+      const canvas = $('#tech-canvas');
+      canvas.setAttribute(
+        'aria-label',
+        [
+          'Aether instrument plate: magnetic field lines and a lattice breathing around a hot fusion core.',
+          'Aether instrument plate: an exact radial array of micro-components traced by a scanning ring.',
+          'Aether instrument plate: a long-burn oscilloscope trace with stress contours and a 40-year ring counter.',
+        ][i]
+      );
+    }
+
+    function setTechMode(i, focusTab = false) {
+      i = Math.max(0, Math.min(2, i | 0));
+      if (i === currentMode) return;
+      currentMode = i;
+      techLab?.setMode(i);
+      tabs.forEach((b, k) => {
+        const on = k === i;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-selected', String(on));
+        b.tabIndex = on ? 0 : -1;
+      });
+      tabPanel.setAttribute('aria-labelledby', `tab-${i}`);
+      paintTechCopy(i);
+      techCopy.classList.remove('swap');
+      void techCopy.offsetWidth;
+      techCopy.classList.add('swap');
+      if (focusTab) tabs[i].focus();
+    }
+
+    tabs.forEach((b, k) => {
+      b.addEventListener('click', () => setTechMode(k));
+      b.addEventListener('keydown', (e) => {
+        let n = -1;
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') n = (k + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') n = (k - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') n = 0;
+        else if (e.key === 'End') n = tabs.length - 1;
+        if (n >= 0) {
+          e.preventDefault();
+          setTechMode(n, true);
+        }
+      });
+    });
+
+    /* ----------------------------------------------------------- ethos UI */
+    const ethosSection = $('#ethos');
+    const progressEl = $('#ethos-progress');
+    const guidesToggle = $('#guides-toggle');
+    let scrollQueued = false;
+
+    function computeEthosProgress() {
+      const r = ethosSection.getBoundingClientRect();
+      return clamp01((window.innerHeight - r.top) / (window.innerHeight + r.height * 0.5));
+    }
+    function updateEthosProgress() {
+      scrollQueued = false;
+      const p = computeEthosProgress();
+      ethosSky?.setProgress(p);
+      progressEl.textContent = `P ${p.toFixed(2)}`;
+    }
+    function onScroll() {
+      if (scrollQueued) return;
+      scrollQueued = true;
+      requestAnimationFrame(updateEthosProgress);
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+
+    function setGuides(on) {
+      document.body.classList.toggle('show-guides', !!on);
+      guidesToggle.setAttribute('aria-pressed', String(!!on));
+      guidesToggle.textContent = on ? 'SAFE ZONES ON' : 'SAFE ZONES';
+    }
+    guidesToggle.addEventListener('click', () => setGuides(!document.body.classList.contains('show-guides')));
+
+    /* --------------------------------------------------------------- boot */
+    try {
+      // Make sure the canvas typeface is resolved before the first plate.
+      if (document.fonts?.load) {
+        try {
+          await Promise.all([
+            document.fonts.load('500 10px "JetBrains Mono Variable"'),
+            document.fonts.load('600 20px "Archivo Variable"'),
+          ]);
+        } catch (e) { /* fall back to system fonts */ }
+      }
+      await document.fonts?.ready;
+
+      signalFeed = createSignalFeed($('#signal-canvas'), {
+        ...motionOpts,
+        onTimecode: (clock) => {
+          clockEl.textContent = `2189.11.03 / ${clock} UTC`;
+        },
+      });
+      if (signalFeed.getTimecode) clockEl.textContent = `2189.11.03 / ${signalFeed.getTimecode()} UTC`;
+
+      sigToggle.addEventListener('click', () => {
+        signalFeed.toggle();
+        syncSignalUI();
+      });
+      syncSignalUI();
+
+      techLab = createTechLab($('#tech-canvas'), motionOpts);
+      paintTechCopy(0);
+      techLab.setMode(0);
+
+      ethosSky = createEthosSky($('#ethos-canvas'), motionOpts);
+      updateEthosProgress();
+
+      window.__motion = {
+        signal: signalFeed,
+        tech: techLab,
+        ethos: ethosSky,
+        setMode: setTechMode,
+        setGuides,
+        get mode() { return currentMode; },
+        get progress() { return computeEthosProgress(); },
+        get reducedMotion() { return forceReduced || mq.matches; },
+        errors: window.__motionErrors,
+      };
+
+      // Wait for the first frames to land before declaring the lab ready.
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      await new Promise((r) => setTimeout(r, 80));
+      document.body.dataset.ready = 'true';
+    } catch (err) {
+      console.error('[motion-lab] init failed', err);
+      window.__motionErrors.push(String(err?.stack || err));
+      window.__motionError = String(err?.stack || err);
+      document.body.dataset.ready = 'error';
+      const banner = document.createElement('div');
+      banner.className = 'error-banner';
+      banner.textContent = 'Motion lab init error: ' + String(err?.message || err);
+      document.body.appendChild(banner);
+    }
+  </script>
+</body>
+</html>

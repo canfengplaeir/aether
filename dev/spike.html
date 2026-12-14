@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AETHER — WebGPU spike</title>
+  <style>
+    html,body{margin:0;background:#050607;overflow:hidden;height:100%}
+    #stage{position:fixed;inset:0}
+    canvas{width:100%;height:100%;display:block}
+    #hud{position:fixed;left:24px;top:24px;color:#eee;font:12px/1.5 monospace;z-index:2}
+  </style>
+</head>
+<body>
+  <div id="stage"><canvas id="c"></canvas></div>
+  <div id="hud">INITIALIZING</div>
+  <script type="module">
+    import * as THREE from 'three/webgpu';
+    import { pass, time, uniform, color, mix, vec3, vec4, sin, positionLocal, normalView, positionViewDirection, dot, pow, abs, uv, float, fract } from 'three/tsl';
+    import { bloom } from 'three/addons/tsl/display/BloomNode.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+    import { createGPU } from '../src/lib/gpu.js';
+
+    const canvas = document.getElementById('c');
+    const hud = document.getElementById('hud');
+    try {
+      const { renderer, backend } = await createGPU(canvas, { maxPixelRatio: 1.5, exposure: 1.1 });
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color('#050607');
+      const camera = new THREE.PerspectiveCamera(38, innerWidth / innerHeight, 0.1, 100);
+      camera.position.set(0, 0.15, 5.2);
+
+      // Environment test
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const envScene = new RoomEnvironment();
+      const envTex = pmrem.fromScene(envScene, 0.04).texture;
+      scene.environment = envTex;
+      scene.environmentIntensity = 0.75;
+      pmrem.dispose();
+
+      // Lights
+      const key = new THREE.DirectionalLight(0xffd2a0, 3.2);
+      key.position.set(3, 4, 4);
+      scene.add(key);
+      const rim = new THREE.DirectionalLight(0x67e5df, 2.4);
+      rim.position.set(-4, 1, -3);
+      scene.add(rim);
+      scene.add(new THREE.AmbientLight(0xffffff, 0.1));
+
+      // Metal torus
+      const metal = new THREE.MeshStandardNodeMaterial({ color: 0x7a6f60, metalness: 1, roughness: 0.22 });
+      const ring = new THREE.Mesh(new THREE.TorusKnotGeometry(1.25, 0.12, 240, 32, 2, 3), metal);
+      ring.rotation.x = 0.4;
+      scene.add(ring);
+
+      // Core — bright plasma
+      const coreMat = new THREE.MeshBasicNodeMaterial();
+      const n = sin(positionLocal.mul(15).add(time.mul(2))).mul(0.5).add(0.5);
+      coreMat.colorNode = mix(color('#ff3c00'), color('#fff4d0'), n.pow(2.0)).mul(3.2);
+      const core = new THREE.Mesh(new THREE.SphereGeometry(0.62, 96, 96), coreMat);
+      scene.add(core);
+
+      // Halo shell
+      const haloMat = new THREE.MeshBasicNodeMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.BackSide });
+      const fresnel = pow(float(1).sub(dot(normalView, positionViewDirection).abs()), 2.4);
+      haloMat.colorNode = mix(color('#ff7a3c'), color('#ffe1b0'), fresnel).mul(2.2);
+      haloMat.opacityNode = fresnel.mul(0.85);
+      const halo = new THREE.Mesh(new THREE.SphereGeometry(1.0, 64, 64), haloMat);
+      scene.add(halo);
+
+      const pipeline = new THREE.RenderPipeline(renderer);
+      const scenePass = pass(scene, camera);
+      const scenePassColor = scenePass.getTextureNode('output');
+      const bloomPass = bloom(scenePassColor, 0.5, 0.65, 0.8);
+      pipeline.outputNode = scenePassColor.add(bloomPass);
+      pipeline.outputColorTransform = true;
+
+      function resize() {
+        const w = innerWidth, h = innerHeight;
+        renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      }
+      addEventListener('resize', resize);
+      resize();
+
+      const clock = new THREE.Clock();
+      renderer.setAnimationLoop(() => {
+        const t = clock.getElapsedTime();
+        ring.rotation.y = t * 0.25;
+        ring.rotation.z = Math.sin(t * 0.3) * 0.15;
+        pipeline.render();
+      });
+      hud.textContent = `AETHER // SPIKE — ${backend.toUpperCase()} — ${renderer.backend?.isWebGPUBackend ? 'WEBGPU OK' : 'FALLBACK'}`;
+      window.__spike = { backend, renderer };
+      document.body.dataset.ready = 'true';
+    } catch (e) {
+      console.error(e);
+      hud.textContent = 'ERROR: ' + e.message;
+      document.body.dataset.ready = 'error';
+    }
+  </script>
+</body>
+</html>

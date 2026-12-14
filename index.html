@@ -1,0 +1,793 @@
+<!doctype html>
+<html lang="en-GB" class="no-js">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#050607" />
+  <title>AETHER — A sun you can carry. | Helios Core 01</title>
+  <meta name="description" content="Forty years of light, sealed in 2.4 kilograms. Meet Helios Core 01 and the 1,204-node Aether Grid — a work of design fiction, imagined for 2189." />
+  <meta name="author" content="Aether Stellar Systems" />
+  <link rel="canonical" href="https://canfengplaeir.github.io/aether/" />
+  <meta property="og:url" content="https://canfengplaeir.github.io/aether/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="AETHER Stellar Systems" />
+  <meta property="og:locale" content="en_GB" />
+  <meta property="og:title" content="AETHER — A sun you can carry." />
+  <meta property="og:description" content="A self-sustaining fusion core. Forty years of continuous light. Two point four kilograms. A work of design fiction, rendered for 2189." />
+  <meta property="og:image" content="https://canfengplaeir.github.io/aether/og.jpg" />
+  <meta property="og:image:secure_url" content="https://canfengplaeir.github.io/aether/og.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="AETHER — Helios Core 01, a warm plasma heart inside a dark titanium gyroscopic cage. Headline: A sun you can carry." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="AETHER — A sun you can carry." />
+  <meta name="twitter:description" content="Forty years of light in 2.4 kilograms. Helios Core 01 — now in production. A work of design fiction, imagined for 2189." />
+  <meta name="twitter:image" content="https://canfengplaeir.github.io/aether/og.jpg" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/favicon.svg" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <script>
+    document.documentElement.classList.remove('no-js');
+    document.documentElement.classList.add('js','is-booting');
+    window.__logs = [];
+    ['warn','error'].forEach(function (k) {
+      var orig = console[k];
+      console[k] = function () {
+        try { window.__logs.push(k + ': ' + Array.prototype.map.call(arguments, function (v) { return String(v && v.message ? v.message : v); }).join(' ')); } catch (e) {}
+        return orig.apply(console, arguments);
+      };
+    });
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- icon sprite -->
+  <svg class="svg-sprite" aria-hidden="true" width="0" height="0" focusable="false">
+    <symbol id="i-arrow" viewBox="0 0 16 16"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-down" viewBox="0 0 16 16"><path d="M8 2.5v11M3.5 9 8 13.5 12.5 9" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-up" viewBox="0 0 16 16"><path d="M8 13.5v-11M3.5 7 8 2.5 12.5 7" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 16 16"><path d="m3 3 10 10M13 3 3 13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-play" viewBox="0 0 16 16"><path d="M5.5 3.2 12.5 8l-7 4.8V3.2Z" fill="currentColor"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 16 16"><rect x="4.2" y="3.2" width="2.2" height="9.6" rx=".6" fill="currentColor"/><rect x="9.6" y="3.2" width="2.2" height="9.6" rx=".6" fill="currentColor"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 1.8c.7 6.3 3.9 9.5 10.2 10.2C15.9 12.7 12.7 15.9 12 22.2 11.3 15.9 8.1 12.7 1.8 12 8.1 11.3 11.3 8.1 12 1.8Z" fill="currentColor"/></symbol>
+    <symbol id="i-loop" viewBox="0 0 24 24"><path d="M19.5 9.2A8.2 8.2 0 0 0 5.4 6.8L3.2 9M3.2 9V3.9M3.2 9h5.1M4.5 14.8a8.2 8.2 0 0 0 14.1 2.4l2.2-2.2M20.8 15v5.1M20.8 15h-5.1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-return" viewBox="0 0 24 24"><path d="M4 12h15M14 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M10 5.5A8 8 0 0 0 6.5 18" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity=".4"/></symbol>
+    <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 2.5v19M2.5 12h19M9 5.5l3-3 3 3M9 18.5l3 3 3-3M5.5 9l-3 3 3 3M18.5 9l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 16 16"><path d="m3.5 6 4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+
+  <!-- ───────────── BOOT ───────────── -->
+  <div class="boot" id="boot" role="status" aria-live="polite" aria-label="Loading Aether">
+    <div class="boot__top mono">
+      <span>AETHER STELLAR SYSTEMS</span>
+      <span>L2 / HELIOS WORKS</span>
+    </div>
+    <div class="boot__center">
+      <img src="/assets/aether-mark.svg" alt="" class="boot__mark" width="46" height="46" />
+      <div class="boot__word">AETHER</div>
+      <div class="boot__sub mono">A SUN YOU CAN CARRY</div>
+    </div>
+    <div class="boot__bottom">
+      <div class="boot__status mono">
+        <span><i class="pulse-dot"></i> <span id="boot-status">ALIGNING ORBITS</span></span>
+        <span><span id="boot-percent">000</span> / 100</span>
+      </div>
+      <div class="boot__bar"><span id="boot-bar"></span></div>
+      <div class="boot__meta mono">
+        <span>HELIOS CORE 01</span>
+        <span id="boot-render-path">RENDER PATH / WEBGPU</span>
+        <span>2189</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- custom cursor (fine pointers only) -->
+  <div class="cursor" aria-hidden="true"><span class="cursor__label mono"></span></div>
+  <div class="cursor-dot" aria-hidden="true"></div>
+
+  <!-- ───────────── NAV ───────────── -->
+  <header class="nav-wrap" id="site-header">
+    <nav class="nav" aria-label="Primary">
+      <a class="brand" href="#hero" aria-label="AETHER Stellar Systems — back to top">
+        <img src="/assets/aether-mark.svg" alt="" class="brand__mark" width="28" height="28" />
+        <span class="brand__word">AETHER</span>
+        <span class="brand__sub mono">STELLAR<br />SYSTEMS</span>
+      </a>
+      <ul class="nav__links">
+        <li><a href="#premise" data-nav="premise">The Core</a></li>
+        <li><a href="#grid" data-nav="grid">The Grid</a></li>
+        <li><a href="#evolution" data-nav="evolution">Evolution</a></li>
+        <li><a href="#technology" data-nav="technology">Technology</a></li>
+        <li><a href="#ethos" data-nav="ethos">Ethos</a></li>
+      </ul>
+      <div class="nav__right">
+        <button class="sound" id="sound-toggle" type="button" aria-pressed="false" title="Ambient sound — low orbit">
+          <span class="sound__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span class="sound__text mono"><span>SOUND</span><span id="sound-state">OFF</span></span>
+        </button>
+        <button class="btn btn--primary btn--sm nav__cta" type="button" data-open-briefing>
+          Request a briefing <span class="btn__icon"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+        </button>
+        <button class="nav__menu" id="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu">
+          <span class="nav__menu-label mono">MENU</span>
+          <span class="nav__menu-icon" aria-hidden="true"><i></i><i></i></span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- ───────────── MOBILE MENU ───────────── -->
+  <div class="mobile-menu" id="mobile-menu" role="dialog" aria-modal="true" aria-label="Site menu" aria-hidden="true">
+    <div class="mobile-menu__inner">
+      <div class="mobile-menu__kicker mono"><span class="pulse-dot"></span> OPEN CHANNEL / 2189</div>
+      <nav aria-label="Mobile">
+        <ol class="mobile-menu__list">
+          <li><a href="#premise"><span class="mono">01</span><span>Premise</span><svg class="icon"><use href="#i-arrow"/></svg></a></li>
+          <li><a href="#grid"><span class="mono">02</span><span>The Grid</span><svg class="icon"><use href="#i-arrow"/></svg></a></li>
+          <li><a href="#standard"><span class="mono">03</span><span>Standard</span><svg class="icon"><use href="#i-arrow"/></svg></a></li>
+          <li><a href="#evolution"><span class="mono">04</span><span>Evolution</span><svg class="icon"><use href="#i-arrow"/></svg></a></li>
+          <li><a href="#technology"><span class="mono">05</span><span>Technology</span><svg class="icon"><use href="#i-arrow"/></svg></a></li>
+          <li><a href="#ethos"><span class="mono">06</span><span>Ethos</span><svg class="icon"><use href="#i-arrow"/></svg></a></li>
+          <li><a href="#contact"><span class="mono">07</span><span>Open channel</span><svg class="icon"><use href="#i-arrow"/></svg></a></li>
+        </ol>
+      </nav>
+      <div class="mobile-menu__foot">
+        <button class="btn btn--primary" type="button" data-open-briefing>Request a briefing <span class="btn__icon"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-arrow"/></svg></span></button>
+        <div class="mobile-menu__meta mono">
+          <a href="mailto:hello@aether.systems">hello@aether.systems</a>
+          <span>L2 / HELIOS WORKS</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ───────────── SECTION RAIL ───────────── -->
+  <aside class="rail" id="section-rail" aria-label="Section index">
+    <span class="rail__rule" aria-hidden="true"></span>
+    <ol class="rail__list">
+      <li><a href="#premise" data-rail="premise" aria-label="01 — Premise"><span class="rail__name mono">THE CORE</span><span class="rail__num mono">01</span><i></i></a></li>
+      <li><a href="#grid" data-rail="grid" aria-label="02 — The Grid"><span class="rail__name mono">THE GRID</span><span class="rail__num mono">02</span><i></i></a></li>
+      <li><a href="#standard" data-rail="standard" aria-label="03 — Standard"><span class="rail__name mono">STANDARD</span><span class="rail__num mono">03</span><i></i></a></li>
+      <li><a href="#evolution" data-rail="evolution" aria-label="04 — Evolution"><span class="rail__name mono">EVOLUTION</span><span class="rail__num mono">04</span><i></i></a></li>
+      <li><a href="#technology" data-rail="technology" aria-label="05 — Technology"><span class="rail__name mono">TECHNOLOGY</span><span class="rail__num mono">05</span><i></i></a></li>
+      <li><a href="#ethos" data-rail="ethos" aria-label="06 — Ethos"><span class="rail__name mono">ETHOS</span><span class="rail__num mono">06</span><i></i></a></li>
+      <li><a href="#contact" data-rail="contact" aria-label="07 — Open channel"><span class="rail__name mono">OPEN CHANNEL</span><span class="rail__num mono">07</span><i></i></a></li>
+    </ol>
+  </aside>
+
+  <main id="main">
+    <!-- ───────────── 00 · HERO ───────────── -->
+    <section class="hero" id="hero" data-section="hero" data-theme="dark" aria-labelledby="hero-title">
+      <div class="hero__stage" id="hero-stage">
+        <canvas id="hero-canvas" aria-label="A floating Helios Core — a glowing plasma star held inside a dark metal gyroscopic cage, drifting in deep space." role="img"></canvas>
+      </div>
+      <div class="hero__shade" aria-hidden="true"></div>
+
+      <div class="hero__inner container">
+        <div class="hero__top">
+          <p class="hero__kicker mono hero-in" style="--d:.15s"><span class="pulse-dot"></span> HELIOS CORE 01 <span class="slash">/</span> STELLAR SERIES <span class="hero__chip">NOW IN PRODUCTION</span></p>
+          <div class="hero__meta hero-in" style="--d:.22s">
+            <p class="hero__edition mono">EST. 2047 — L2 HELIOS WORKS<br /><span>EDITION 01 / 04</span></p>
+            <button class="hero__ignite mono" id="ignite-button" type="button" aria-label="Initiate ignition">
+              <span class="pulse-dot" aria-hidden="true"></span><span id="ignite-label">INITIATE IGNITION</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="hero__main">
+          <h1 class="hero__title" id="hero-title">
+            <span class="hero__line"><span class="hero__line-in">A sun</span></span>
+            <span class="hero__line"><span class="hero__line-in">you can</span></span>
+            <span class="hero__line hero__line--serif"><span class="hero__line-in"><em>carry</em><span class="hero__period">.</span></span></span>
+          </h1>
+          <div class="hero__intro hero-in" style="--d:.62s">
+            <p class="hero__body">A self-sustaining fusion core carrying forty years of quiet, continuous light. Engineered for the ships, stations and lives that go beyond the map.</p>
+            <div class="hero__actions">
+              <button class="btn btn--primary btn--lg" type="button" data-open-dossier>
+                Explore Helios Core 01 <span class="btn__icon"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+              </button>
+              <a class="text-link text-link--light" href="#evolution">The story of the core <svg class="icon"><use href="#i-down"/></svg></a>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero__foot hero-in" style="--d:.78s">
+          <dl class="hero__specs">
+            <div><dt class="mono">PEAK OUTPUT</dt><dd><span>8.6</span><small>GW</small></dd></div>
+            <div><dt class="mono">CONTINUOUS BURN</dt><dd><span>40</span><small>yrs</small></dd></div>
+            <div><dt class="mono">CORE MASS</dt><dd><span>2.4</span><small>kg</small></dd></div>
+          </dl>
+          <a class="hero__scroll" href="#premise" aria-label="Scroll to descend — explore the premise">
+            <span class="hero__scroll-track" aria-hidden="true"><i></i></span>
+            <span class="mono">SCROLL TO DESCEND</span>
+          </a>
+          <p class="hero__note">*Independently certified by the Orion Institute for Advanced Energy, 2189. Certificate AE-004-2189.</p>
+        </div>
+      </div>
+
+      <div class="hero__corner hero__corner--bl mono" aria-hidden="true">HELIOS WORKS<br />L2 — HELIOS CLUSTER</div>
+      <div class="hero__corner hero__corner--br mono" aria-hidden="true">CORE TEMP<br /><span>12.4 MK</span></div>
+    </section>
+
+    <!-- ───────────── 01 · PREMISE ───────────── -->
+    <section class="premise section section--paper" id="premise" data-section="premise" data-theme="light" aria-labelledby="premise-title">
+      <div class="container">
+        <div class="premise__head">
+          <div class="eyebrow" data-reveal><span class="eyebrow__no">01</span><span class="eyebrow__line"></span><span class="eyebrow__label">THE PREMISE</span><span class="eyebrow__end mono">HELIOS WORKS / 2189</span></div>
+          <div class="premise__heading-row">
+            <h2 class="display premise__title" id="premise-title" data-reveal="lines">
+              <span class="line"><span>The <em>quiet engine</em></span></span>
+              <span class="line"><span>of the interstellar age.</span></span>
+            </h2>
+            <div class="seal-wrap" data-reveal style="--delay:.15s">
+              <svg class="seal" viewBox="0 0 160 160" aria-hidden="true">
+                <defs><path id="seal-path" d="M80,80 m-61,0 a61,61 0 1,1 122,0 a61,61 0 1,1 -122,0" /></defs>
+                <circle cx="80" cy="80" r="78" fill="none" stroke="currentColor" stroke-opacity=".18" />
+                <circle cx="80" cy="80" r="43" fill="none" stroke="currentColor" stroke-opacity=".24" />
+                <g class="seal__spin">
+                  <text class="seal__text"><textPath href="#seal-path" startOffset="0" textLength="383" lengthAdjust="spacing">SINCE 2047 — ENGINEERED FOR THE LONG DARK — </textPath></text>
+                </g>
+                <path d="M80 61c1.8 10.9 7.3 16.4 18.2 18.2C87.3 81.1 81.8 86.6 80 97.5c-1.8-10.9-7.3-16.4-18.2-18.2C72.7 77.4 78.2 71.9 80 61Z" fill="#ff5a2e" />
+                <path d="M94.5 99.5 101 93M95.5 93.5h5.5V99" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="premise__grid">
+          <figure class="feed" data-reveal>
+            <div class="feed__frame">
+              <canvas id="signal-canvas" aria-label="Optical feed: a slow orange sunrise over the dark limb of a planet, with a thin corona and drifting dust." role="img"></canvas>
+              <div class="feed__hud feed__hud--tl mono"><span class="feed__live"><i></i> LIVE</span><span>OPTICAL FEED — TEST RANGE 07</span></div>
+              <div class="feed__hud feed__hud--tr mono"><span>SUBJECT / HELIOS CORE 01</span></div>
+              <div class="feed__hud feed__hud--bl mono"><span>2189.11.03</span><span id="feed-time">04:17:29 UTC</span></div>
+              <button class="feed__play" id="signal-toggle" type="button" aria-label="Pause optical feed">
+                <svg class="icon icon-pause" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-pause"/></svg>
+                <svg class="icon icon-play" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-play"/></svg>
+              </button>
+              <span class="feed__corner feed__corner--tl" aria-hidden="true"></span>
+              <span class="feed__corner feed__corner--br" aria-hidden="true"></span>
+            </div>
+            <figcaption class="feed__cap mono">
+              <span>FIG. 01 — SUSTAINED IGNITION / 12.4 MK</span>
+              <span>OPTICAL / 24 FPS</span>
+            </figcaption>
+          </figure>
+
+          <div class="premise__copy">
+            <p class="premise__lede" data-reveal>We were never meant to live in one star’s light. Aether builds compact, self-sustaining power systems for the long crossing — not louder, not heavier. <em>Just there, forty years at a time.</em></p>
+            <div class="premise__stats">
+              <div class="stat" data-reveal style="--delay:.05s">
+                <div class="stat__val"><span data-count="40">40</span><small>yrs</small></div>
+                <div class="stat__meta"><span class="mono">01 / BURN</span><span>Continuous burn</span></div>
+              </div>
+              <div class="stat" data-reveal style="--delay:.1s">
+                <div class="stat__val"><span data-count="8.6" data-decimals="1">8.6</span><small>GW</small></div>
+                <div class="stat__meta"><span class="mono">02 / YIELD</span><span>Peak output</span></div>
+              </div>
+              <div class="stat" data-reveal style="--delay:.15s">
+                <div class="stat__val"><span data-count="2.4" data-decimals="1">2.4</span><small>kg</small></div>
+                <div class="stat__meta"><span class="mono">03 / MASS</span><span>Total mass</span></div>
+              </div>
+            </div>
+            <p class="premise__aside mono" data-reveal>ONE CORE. FORTY YEARS. <span>NO MAINTENANCE WINDOW.</span></p>
+          </div>
+        </div>
+
+        <div class="marquee" data-reveal aria-label="In company with">
+          <div class="marquee__track">
+            <div class="marquee__set">
+              <span>ORION INSTITUTE FOR ADVANCED ENERGY</span><i aria-hidden="true">✦</i>
+              <span>LUNAR ARC CONSORTIUM</span><i aria-hidden="true">✦</i>
+              <span>DEEP FIELD AUTHORITY</span><i aria-hidden="true">✦</i>
+              <span>SATURN DYNAMICS</span><i aria-hidden="true">✦</i>
+              <span>HELIX FOUNDATION</span><i aria-hidden="true">✦</i>
+              <span>VEGA PORT AUTHORITY</span><i aria-hidden="true">✦</i>
+            </div>
+            <div class="marquee__set" aria-hidden="true">
+              <span>ORION INSTITUTE FOR ADVANCED ENERGY</span><i>✦</i>
+              <span>LUNAR ARC CONSORTIUM</span><i>✦</i>
+              <span>DEEP FIELD AUTHORITY</span><i>✦</i>
+              <span>SATURN DYNAMICS</span><i>✦</i>
+              <span>HELIX FOUNDATION</span><i>✦</i>
+              <span>VEGA PORT AUTHORITY</span><i>✦</i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────── 02 · THE GRID ───────────── -->
+    <section class="grid-section section--ink" id="grid" data-section="grid" data-theme="dark" aria-labelledby="grid-title">
+      <div class="container grid-section__inner">
+        <div class="grid-section__head">
+          <div class="eyebrow eyebrow--light" data-reveal><span class="eyebrow__no">02</span><span class="eyebrow__line"></span><span class="eyebrow__label">THE GRID</span><span class="eyebrow__end mono">SECTOR 01 / HELIOS CLUSTER</span></div>
+          <h2 class="display grid-section__title" id="grid-title" data-reveal="lines">
+            <span class="line"><span>Everywhere</span></span>
+            <span class="line"><span>the <em>light</em></span></span>
+            <span class="line"><span>reaches.</span></span>
+          </h2>
+          <p class="grid-section__body" data-reveal>Forty-seven star systems. One continuous dawn. From the first relay above Luna to the outer beacons at Nyx, the Aether Grid holds 1,204 nodes in a single phase.</p>
+        </div>
+
+        <div class="grid-section__stage" id="grid-stage" data-cursor-label="DRAG TO TRAVERSE">
+          <canvas id="grid-canvas" aria-label="Interactive three-dimensional stellar relay map: twelve glowing relay nodes linked by arcing light paths around Helios Prime." role="img"></canvas>
+          <div class="grid-section__labels" id="grid-labels"></div>
+        </div>
+
+        <div class="grid-section__bottom">
+          <div class="grid-index" data-reveal>
+            <div class="grid-index__head mono"><span>KEY RELAYS</span><span>OUTPUT</span></div>
+            <div class="grid-index__rows" id="grid-index-rows">
+              <button class="node-row" type="button" data-node="sol"><span class="node-row__no mono">01</span><span class="node-row__name">SOL <small>Helios Prime</small></span><span class="node-row__meta mono"><i></i>8.6 GW</span><svg class="icon node-row__arrow"><use href="#i-arrow"/></svg></button>
+              <button class="node-row" type="button" data-node="luna"><span class="node-row__no mono">02</span><span class="node-row__name">LUNA <small>Lunar Arc</small></span><span class="node-row__meta mono"><i></i>3.2 GW</span><svg class="icon node-row__arrow"><use href="#i-arrow"/></svg></button>
+              <button class="node-row" type="button" data-node="europa"><span class="node-row__no mono">03</span><span class="node-row__name">EUROPA <small>Europa Deep</small></span><span class="node-row__meta mono"><i></i>4.1 GW</span><svg class="icon node-row__arrow"><use href="#i-arrow"/></svg></button>
+              <button class="node-row" type="button" data-node="titan"><span class="node-row__no mono">04</span><span class="node-row__name">TITAN <small>Titan Reach</small></span><span class="node-row__meta mono"><i></i>3.6 GW</span><svg class="icon node-row__arrow"><use href="#i-arrow"/></svg></button>
+              <button class="node-row" type="button" data-node="nyx"><span class="node-row__no mono">05</span><span class="node-row__name">NYX <small>Nyx Terminus</small></span><span class="node-row__meta mono"><i></i>1.1 GW</span><svg class="icon node-row__arrow"><use href="#i-arrow"/></svg></button>
+            </div>
+          </div>
+
+          <div class="grid-section__side">
+            <dl class="grid-stats">
+              <div data-reveal><dt class="mono">STAR SYSTEMS LINKED</dt><dd><span data-count="47">47</span></dd></div>
+              <div data-reveal style="--delay:.08s"><dt class="mono">RELAY NODES IN PHASE</dt><dd><span data-count="1204" data-format="comma">1,204</span></dd></div>
+              <div data-reveal style="--delay:.16s"><dt class="mono">MEDIAN PHASE LAG</dt><dd><span data-count="0.3" data-decimals="1">0.3</span><small>ms</small></dd></div>
+            </dl>
+            <div class="grid-section__hud mono" data-reveal>
+              <span class="grid-section__drag"><svg class="icon"><use href="#i-move"/></svg> DRAG TO TRAVERSE</span>
+              <span>12 OF 1,204 NODES SHOWN / 12 / 12 ONLINE</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="grid-section__shade" aria-hidden="true"></div>
+    </section>
+
+    <!-- ───────────── 03 · STANDARD ───────────── -->
+    <section class="standard section section--paper" id="standard" data-section="standard" data-theme="light" aria-labelledby="standard-title">
+      <div class="container">
+        <div class="eyebrow" data-reveal><span class="eyebrow__no">03</span><span class="eyebrow__line"></span><span class="eyebrow__label">THE STANDARD</span><span class="eyebrow__end mono">INDEPENDENT FIELD SURVEY / 2189</span></div>
+
+        <div class="standard__head">
+          <h2 class="standard__title" id="standard-title" data-reveal="lines" aria-label="Number one beyond Earth.">
+            <span class="standard__no">N°1</span>
+            <span class="standard__beyond"><span class="line"><span>beyond</span></span><span class="line standard__earth"><span><em>Earth.</em></span></span></span>
+          </h2>
+          <div class="standard__intro" data-reveal style="--delay:.15s">
+            <p>Independent operators in forty-seven star systems choose Aether more than every other power system combined.</p>
+            <span class="mono standard__stamp">FIELD-VERIFIED / ORION INSTITUTE — 2189</span>
+          </div>
+        </div>
+
+        <div class="standard__body">
+          <div class="schematic" data-reveal>
+            <div class="schematic__head mono">
+              <span><i class="pulse-dot"></i> HELIOS CORE 01 — FIELD SCHEMATIC</span>
+              <span>REV. 04 / PLATE 001</span>
+            </div>
+            <div class="schematic__canvas">
+              <img src="/assets/helios-schematic.svg" width="1000" height="720" decoding="async" alt="Technical field schematic of Helios Core 01, showing its fusion lattice, adaptive gimbal, photonic cap, containment shell, helium-3 inlet and cold-start cell with dimensions and revision notes." />
+            </div>
+            <div class="schematic__foot mono">
+              <span>SCALE 1:2 / Ø 184 MM</span>
+              <span>DRAWN FOR THE LONG DARK</span>
+              <span>ARCHIVE 03—04</span>
+            </div>
+          </div>
+
+          <aside class="standard__proof" aria-label="Field-proven figures">
+            <div class="proof" data-reveal>
+              <div class="proof__top mono"><span>01 / ADOPTION</span><span>OUTER RING</span></div>
+              <div class="proof__value"><span data-count="86">86</span><small>%</small></div>
+              <p>of outer-ring missions run on Aether</p>
+            </div>
+            <div class="proof" data-reveal style="--delay:.08s">
+              <div class="proof__top mono"><span>02 / PRODUCTION</span><span>SINCE 2069</span></div>
+              <div class="proof__value"><span data-count="3.1" data-decimals="1">3.1</span><small>M+</small></div>
+              <p>Helios units built since 2069</p>
+            </div>
+            <div class="proof" data-reveal style="--delay:.16s">
+              <div class="proof__top mono"><span>03 / TRUST</span><span>ONE STANDARD</span></div>
+              <div class="proof__value"><span data-count="47">47</span><small>/ 47</small></div>
+              <p>star systems. One standard. Zero dark nights.</p>
+            </div>
+            <div class="standard__cert" data-reveal style="--delay:.2s">
+              <img src="/assets/certified-seal.svg" alt="" width="96" height="96" decoding="async" />
+              <div>
+                <span class="mono">ORION INSTITUTE FOR ADVANCED ENERGY</span>
+                <strong>Tier I certified for crewed deep-space flight.</strong>
+                <span class="mono">CERT. AE-004-2189 / VALID 40 YRS</span>
+              </div>
+            </div>
+            <p class="standard__source mono" data-reveal>SOURCE — ORION INSTITUTE FIELD SURVEY, 2189 / 1,204 OPERATORS.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────── 04 · EVOLUTION ───────────── -->
+    <section class="evolution" id="evolution" data-section="evolution" data-theme="dark" aria-labelledby="evolution-title">
+      <div class="evolution__sticky">
+        <div class="evolution__stage" id="evolution-stage">
+          <canvas id="evolution-canvas" aria-label="A glowing fusion core evolving across seven eras: from a faint seed lattice to a fully luminous star held in an orbital cradle." role="img"></canvas>
+        </div>
+        <div class="evolution__shade" aria-hidden="true"></div>
+
+        <div class="container evolution__ui">
+          <div class="evolution__head">
+            <div>
+              <div class="eyebrow eyebrow--light"><span class="eyebrow__no">04</span><span class="eyebrow__line"></span><span class="eyebrow__label">THE LONG ARC</span></div>
+              <h2 class="evolution__heading" id="evolution-title">A <em>lineage</em> of light.</h2>
+            </div>
+            <div class="evolution__count mono"><span>CHAPTER</span><strong id="evo-count">01</strong><span>/ 07</span></div>
+          </div>
+
+          <div class="evolution__copies" id="evolution-copies"></div>
+
+          <div class="evolution__foot">
+            <div class="evolution__track">
+              <div class="evolution__track-line" aria-hidden="true"><span id="evo-progress"></span></div>
+              <div class="evolution__ticks" id="evolution-ticks" aria-label="Timeline chapters"></div>
+            </div>
+            <div class="evolution__hint mono"><span>SCROLL TO ADVANCE</span><span class="evolution__hint-arrow" aria-hidden="true">↓</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────── 05 · TECHNOLOGY ───────────── -->
+    <section class="tech section section--paper" id="technology" data-section="technology" data-theme="light" aria-labelledby="technology-title">
+      <div class="container">
+        <div class="eyebrow" data-reveal><span class="eyebrow__no">05</span><span class="eyebrow__line"></span><span class="eyebrow__label">THE INSTRUMENTS</span><span class="eyebrow__end mono">HELIOS WORKS / L2</span></div>
+
+        <div class="tech__head">
+          <h2 class="display tech__title" id="technology-title" data-reveal="lines">
+            <span class="line"><span>Engineered</span></span>
+            <span class="line"><span>to be</span></span>
+            <span class="line"><span><em>forgotten.</em></span></span>
+          </h2>
+          <div class="tech__intro" data-reveal style="--delay:.15s">
+            <p>We build our engines to disappear — into the hull, into the routine, into the long dark — and to stay there, unchanged, for forty years.</p>
+            <span class="mono tech__note">FIELD NOTES / VOL. 05</span>
+          </div>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Aether engineering pillars">
+          <button class="tab is-active" id="tech-tab-0" type="button" role="tab" aria-selected="true" aria-controls="tech-panel-0" tabindex="0" data-tech-tab="0">
+            <span class="tab__idx mono">01</span><span class="tab__label"><span class="tab__long">Ignition, held still</span><span class="tab__short">Ignition</span></span><span class="tab__mark" aria-hidden="true">✦</span>
+          </button>
+          <button class="tab" id="tech-tab-1" type="button" role="tab" aria-selected="false" aria-controls="tech-panel-1" tabindex="-1" data-tech-tab="1">
+            <span class="tab__idx mono">02</span><span class="tab__label"><span class="tab__long">Precision at scale</span><span class="tab__short">Precision</span></span><span class="tab__mark" aria-hidden="true">✦</span>
+          </button>
+          <button class="tab" id="tech-tab-2" type="button" role="tab" aria-selected="false" aria-controls="tech-panel-2" tabindex="-1" data-tech-tab="2">
+            <span class="tab__idx mono">03</span><span class="tab__label"><span class="tab__long">Endurance, proven</span><span class="tab__short">Endurance</span></span><span class="tab__mark" aria-hidden="true">✦</span>
+          </button>
+        </div>
+
+        <div class="tech__body">
+          <div class="tech__panels">
+            <div class="tech-panel is-active" id="tech-panel-0" role="tabpanel" aria-labelledby="tech-tab-0" data-tech-panel="0">
+              <div class="tech-panel__stat"><span class="tech-panel__num">512+</span><span class="tech-panel__statlabel mono">CONTAINMENT GEOMETRIES TESTED</span></div>
+              <h3 class="tech-panel__title">Holding a star still.</h3>
+              <p class="tech-panel__body">Five hundred and twelve ways to hold a star still. Eleven made it into every Helios lattice. The rest taught us exactly where the edge was.</p>
+              <ul class="tech-panel__diag mono"><li>FIELD SYMMETRY <b>99.98%</b></li><li>LATTICE TEMP <b>12.4 MK</b></li><li>FLUX DRIFT <b>±0.002%</b></li></ul>
+            </div>
+            <div class="tech-panel" id="tech-panel-1" role="tabpanel" aria-labelledby="tech-tab-1" data-tech-panel="1" hidden>
+              <div class="tech-panel__stat"><span class="tech-panel__num">19<small>min</small></span><span class="tech-panel__statlabel mono">FROM FIRST ATOM TO SEALED CORE</span></div>
+              <h3 class="tech-panel__title">Built by silence.</h3>
+              <p class="tech-panel__body">Helios Works prints a complete core every nineteen minutes. No hands on the line. No drift from the first atom to the last.</p>
+              <ul class="tech-panel__diag mono"><li>LINE TOLERANCE <b>0.4 µm</b></li><li>UNITS / DAY <b>75.8</b></li><li>HUMAN TOUCHPOINTS <b>0</b></li></ul>
+            </div>
+            <div class="tech-panel" id="tech-panel-2" role="tabpanel" aria-labelledby="tech-tab-2" data-tech-panel="2" hidden>
+              <div class="tech-panel__stat"><span class="tech-panel__num">415</span><span class="tech-panel__statlabel mono">EXTREME-CONDITION TRIALS</span></div>
+              <h3 class="tech-panel__title">Tested past the edge.</h3>
+              <p class="tech-panel__body">From nine-g launch loads to forty years of continuous burn in a single sitting. Every core meets the edge before it leaves the pad.</p>
+              <ul class="tech-panel__diag mono"><li>THERMAL CYCLES <b>40,000</b></li><li>PEAK LOAD <b>9.0 g</b></li><li>BURN VERIFIED <b>350,400 h</b></li></ul>
+            </div>
+          </div>
+
+          <div class="tech__lab" data-reveal>
+            <div class="tech-lab__frame">
+              <canvas id="tech-canvas" aria-label="Live instrument visualisation: a containment field lattice around a glowing fusion core." role="img"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="tech__strip" data-reveal>
+          <dl class="tech-strip">
+            <div><dt class="mono">OPERATING RANGE</dt><dd>−270 °C <span>→</span> +1,800 °C</dd></div>
+            <div><dt class="mono">CERTIFICATION</dt><dd>Tier I <span>/</span> Crewed</dd></div>
+            <div><dt class="mono">SERVICE LIFE</dt><dd>40 years <span>/</span> continuous</dd></div>
+            <div><dt class="mono">RECOVERY</dt><dd>98.6% <span>/</span> closed loop</dd></div>
+          </dl>
+          <button class="text-link text-link--dark tech__dossier-link" type="button" data-open-dossier>Open the full Helios dossier <svg class="icon"><use href="#i-arrow"/></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────── 06 · ETHOS ───────────── -->
+    <section class="ethos" id="ethos" data-section="ethos" data-theme="dark" aria-labelledby="ethos-title">
+      <div class="ethos__sky"><canvas id="ethos-canvas" aria-hidden="true"></canvas></div>
+      <div class="ethos__shade" aria-hidden="true"></div>
+      <div class="container ethos__inner">
+        <div class="eyebrow eyebrow--light" data-reveal><span class="eyebrow__no">06</span><span class="eyebrow__line"></span><span class="eyebrow__label">THE LONG VIEW</span><span class="eyebrow__end mono">STEWARDSHIP REPORT / 2189</span></div>
+        <div class="ethos__head">
+          <h2 class="display ethos__title" id="ethos-title" data-reveal="lines">
+            <span class="line"><span>A future that</span></span>
+            <span class="line"><span><em>gives back.</em></span></span>
+          </h2>
+          <div class="ethos__copy" data-reveal style="--delay:.15s">
+            <p>A star does not burn its world to keep its light. Neither do we. Every Helios Core is built inside a closed loop, recovered at end of life, and reborn — again, and again, and again.</p>
+            <span class="mono ethos__copy-note">CLOSED LOOP / 98.6% RECOVERY</span>
+          </div>
+        </div>
+
+        <blockquote class="ethos__quote" data-reveal>
+          <span class="ethos__quote-mark" aria-hidden="true">“</span>
+          <p>The long view is the only view <em>we take.</em></p>
+        </blockquote>
+
+        <div class="ethos__commitments">
+          <article class="commit" data-reveal>
+            <div class="commit__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-loop"/></svg></div>
+            <div class="commit__top">
+              <div class="commit__value"><span data-count="98.6" data-decimals="1">98.6</span><small>%</small></div>
+              <div class="commit__label mono">CLOSED-LOOP RECOVERY</div>
+            </div>
+            <p>Nearly every gram of every retired core returns to the lattice. Nothing is taken from the next generation to power this one.</p>
+            <span class="commit__ref mono">MATERIAL RETURN / 2189 AUDIT</span>
+          </article>
+          <article class="commit" data-reveal style="--delay:.1s">
+            <div class="commit__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-return"/></svg></div>
+            <div class="commit__top">
+              <div class="commit__value"><span data-count="1.4" data-decimals="1">1.4</span><small>×</small></div>
+              <div class="commit__label mono">MORE RETURNED THAN TAKEN</div>
+            </div>
+            <p>Aether's entire chain returns 1.4 times the energy it draws. The account has been positive since 2101.</p>
+            <span class="commit__ref mono">NET ENERGY BALANCE / +40%</span>
+          </article>
+        </div>
+
+        <p class="ethos__source mono" data-reveal>SOURCE — AETHER STEWARDSHIP REPORT 2189 / INDEPENDENTLY ASSURED BY THE ORION INSTITUTE.</p>
+
+        <div class="ethos__foot mono" data-reveal>
+          <span>NET POSITIVE SINCE 2101</span>
+          <span class="ethos__foot-star" aria-hidden="true">✦</span>
+          <span>98.6% BACK IN THE LOOP</span>
+          <span class="ethos__foot-star" aria-hidden="true">✦</span>
+          <span>EVERY CORE RETURNS HOME</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────── 07 · CONTACT + FOOTER ───────────── -->
+    <section class="contact" id="contact" data-section="contact" data-theme="dark" aria-labelledby="contact-title">
+      <div class="container">
+        <div class="eyebrow eyebrow--light" data-reveal><span class="eyebrow__no">07</span><span class="eyebrow__line"></span><span class="eyebrow__label">OPEN CHANNEL</span><span class="eyebrow__end mono">RESPONSE WITHIN ONE WORKING DAY</span></div>
+
+        <div class="contact__hero">
+          <h2 class="display contact__title" id="contact-title" data-reveal="lines">
+            <span class="line"><span>The long night</span></span>
+            <span class="line"><span>is <em>over.</em></span></span>
+          </h2>
+          <button class="orbit-cta" type="button" data-open-briefing aria-label="Open a secure channel — we'll bring the light — request a briefing">
+            <svg class="orbit-cta__ring" viewBox="0 0 160 160" aria-hidden="true">
+              <defs><path id="orbit-text-path" d="M80,80 m-63,0 a63,63 0 1,1 126,0 a63,63 0 1,1 -126,0" /></defs>
+              <text><textPath href="#orbit-text-path" startOffset="0" textLength="396" lengthAdjust="spacing">OPEN A SECURE CHANNEL — WE'LL BRING THE LIGHT — </textPath></text>
+            </svg>
+            <span class="orbit-cta__core"><svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+          </button>
+        </div>
+
+        <div class="contact__sub">
+          <p data-reveal>Tell us where you're headed. We'll bring the light.</p>
+          <a class="text-link text-link--light" href="mailto:hello@aether.systems" data-reveal style="--delay:.08s">hello@aether.systems <svg class="icon"><use href="#i-arrow"/></svg></a>
+        </div>
+
+        <footer class="footer">
+          <div class="footer__top">
+            <div class="footer__brand">
+              <a class="brand brand--footer" href="#hero" aria-label="Aether — back to top">
+                <img src="/assets/aether-mark.svg" alt="" class="brand__mark" width="28" height="28" />
+                <span class="brand__word">AETHER</span>
+              </a>
+              <p class="footer__tagline">Portable stars for the long crossing.</p>
+              <div class="footer__status mono"><span class="pulse-dot"></span><span id="render-status">RENDER PATH / INITIALIZING</span></div>
+            </div>
+
+            <div class="footer__cols">
+              <div class="footer__col">
+                <h3 class="mono">EXPLORE</h3>
+                <ul>
+                  <li><a href="#premise">The Core</a></li>
+                  <li><a href="#grid">The Grid</a></li>
+                  <li><a href="#standard">Standard</a></li>
+                  <li><a href="#evolution">Evolution</a></li>
+                  <li><a href="#technology">Technology</a></li>
+                  <li><a href="#ethos">Ethos</a></li>
+                </ul>
+              </div>
+              <div class="footer__col">
+                <h3 class="mono">CONNECT</h3>
+                <ul>
+                  <li><button type="button" class="footer__link" data-open-briefing>Request a briefing</button></li>
+                  <li><button type="button" class="footer__link" data-open-briefing data-topic="allocation">Core allocation</button></li>
+                  <li><button type="button" class="footer__link" data-open-briefing data-topic="press">Press &amp; research</button></li>
+                  <li><button type="button" class="footer__link" data-open-briefing data-topic="careers">Careers aboard Aether</button></li>
+                  <li><a href="mailto:hello@aether.systems">hello@aether.systems</a></li>
+                  <li><a href="tel:+412201892047">+41 22 0189 2047</a></li>
+                </ul>
+              </div>
+              <div class="footer__col footer__col--offices">
+                <h3 class="mono">FIELD OFFICES</h3>
+                <ul>
+                  <li><span class="footer__place">Helios Works</span><span>Lagrange Point L2<br />Helios Cluster</span></li>
+                  <li><span class="footer__place">Aether Field Office</span><span>14 Meridian Way<br />New Geneva · 46.2°N / 6.1°E</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="footer__wordmark" aria-hidden="true">AETHER</div>
+
+          <div class="footer__bottom">
+            <span>© 2189 Aether Stellar Systems. All rights reserved.</span>
+            <span class="footer__fiction">A work of design fiction. Aether is a fictional company, imagined for 2189. No stars were harmed.</span>
+            <span class="footer__clock mono"><span id="mission-clock">04:17:32</span> / L2 LOCAL TIME</span>
+            <a href="#hero" class="footer__top-link mono">BACK TO TOP <svg class="icon"><use href="#i-up"/></svg></a>
+          </div>
+        </footer>
+      </div>
+    </section>
+  </main>
+
+  <!-- floating channel action -->
+  <button class="dock-cta" id="dock-cta" type="button" data-open-briefing aria-label="Open a channel — secure briefing request">
+    <span class="dock-cta__dot" aria-hidden="true"></span>
+    <span class="dock-cta__text">Open a channel</span>
+    <span class="dock-cta__icon"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+  </button>
+
+  <!-- ───────────── BRIEFING DIALOG ───────────── -->
+  <dialog class="dialog briefing-dialog" id="briefing-dialog" aria-labelledby="briefing-title">
+    <div class="dialog__panel briefing">
+      <button class="dialog__close dialog__close--dark" type="button" data-close-dialog aria-label="Close channel"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-close"/></svg></button>
+      <aside class="briefing__aside">
+        <div class="eyebrow eyebrow--light"><span class="eyebrow__no">CH</span><span class="eyebrow__line"></span><span class="eyebrow__label">OPEN CHANNEL</span></div>
+        <h2 id="briefing-title">Tell us where <em>you're headed.</em></h2>
+        <p>Every Aether project begins with a destination. Share yours and our liaison desk will open a secure line.</p>
+        <dl class="briefing__meta">
+          <div><dt class="mono">RESPONSE WINDOW</dt><dd>Within one working day, L2 time</dd></div>
+          <div><dt class="mono">LIAISON DESK</dt><dd><a href="mailto:hello@aether.systems">hello@aether.systems</a></dd></div>
+          <div><dt class="mono">ENCRYPTION</dt><dd>AE-256 / end-to-end</dd></div>
+        </dl>
+        <div class="briefing__deco" aria-hidden="true">
+          <svg viewBox="0 0 360 240" preserveAspectRatio="xMidYMid meet">
+            <circle cx="280" cy="150" r="90" fill="none" stroke="currentColor" stroke-opacity=".16" />
+            <circle cx="280" cy="150" r="58" fill="none" stroke="currentColor" stroke-opacity=".14" stroke-dasharray="3 7" />
+            <ellipse cx="280" cy="150" rx="132" ry="34" fill="none" stroke="#ff5a2e" stroke-opacity=".45" transform="rotate(-22 280 150)" />
+            <circle cx="280" cy="150" r="4" fill="#ff5a2e" />
+            <path d="M40 220h130M40 220v-18" fill="none" stroke="currentColor" stroke-opacity=".25" />
+            <text x="40" y="206" fill="currentColor" fill-opacity=".5" font-size="8" letter-spacing="2" font-family="monospace">L2 / HELIOS WORKS</text>
+          </svg>
+        </div>
+      </aside>
+
+      <div class="briefing__main">
+        <form class="form" id="briefing-form" novalidate>
+          <div class="form__row">
+            <div class="field">
+              <label for="bf-name">Name <span aria-hidden="true">*</span></label>
+              <input id="bf-name" name="name" type="text" autocomplete="name" placeholder="Your full name" required aria-describedby="bf-name-error" />
+              <span class="field__error" id="bf-name-error" role="alert"></span>
+            </div>
+            <div class="field">
+              <label for="bf-affiliation">Affiliation</label>
+              <input id="bf-affiliation" name="affiliation" type="text" autocomplete="organization" placeholder="Company, institute or vessel" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="bf-email">Email <span aria-hidden="true">*</span></label>
+            <input id="bf-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@somewhere.space" required aria-describedby="bf-email-error" />
+            <span class="field__error" id="bf-email-error" role="alert"></span>
+          </div>
+          <div class="field">
+            <label for="bf-topic">Transmission subject <span aria-hidden="true">*</span></label>
+            <div class="select-wrap">
+              <select id="bf-topic" name="topic" required aria-describedby="bf-topic-error">
+                <option value="" selected disabled>Select a subject</option>
+                <option value="allocation">Helios Core 01 — allocation</option>
+                <option value="grid">Aether Grid partnership</option>
+                <option value="press">Press &amp; research</option>
+                <option value="careers">Careers aboard Aether</option>
+                <option value="other">Something else entirely</option>
+              </select>
+              <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><use href="#i-chevron"/></svg>
+            </div>
+            <span class="field__error" id="bf-topic-error" role="alert"></span>
+          </div>
+          <div class="field">
+            <label for="bf-message">Message</label>
+            <textarea id="bf-message" name="message" rows="4" placeholder="Where are you going, and what will you need to get there?"></textarea>
+          </div>
+          <div class="form__foot">
+            <p class="form__note mono">YOUR DETAILS STAY ON THIS CHANNEL. NO THIRD PARTIES. NO TRACKING.</p>
+            <button class="btn btn--primary form__submit" type="submit">
+              <span class="form__submit-label">Transmit request</span>
+              <span class="btn__icon"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+            </button>
+          </div>
+        </form>
+
+        <div class="form-success" id="briefing-success" hidden>
+          <div class="form-success__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-star"/></svg></div>
+          <div class="eyebrow"><span class="eyebrow__no">RX</span><span class="eyebrow__line"></span><span class="eyebrow__label">TRANSMISSION RECEIVED</span></div>
+          <h3>Signal <em>received.</em></h3>
+          <p>Thank you. Your channel is open. A member of the Aether liaison desk will reply within one working day, L2 time.</p>
+          <div class="form-success__ref mono">REFERENCE <span id="briefing-ref">ATH-2189-0417</span> / ENCRYPTED / AE-256</div>
+          <button class="btn btn--outline-dark" type="button" data-close-dialog>Close channel <span class="btn__icon"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-close"/></svg></span></button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ───────────── DOSSIER DIALOG ───────────── -->
+  <dialog class="dialog dossier-dialog" id="dossier-dialog" aria-labelledby="dossier-title">
+    <div class="dialog__panel dossier">
+      <button class="dialog__close dialog__close--light" type="button" data-close-dialog aria-label="Close dossier"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-close"/></svg></button>
+      <div class="dossier__visual">
+        <img src="/assets/helios-still.webp" alt="The Helios Core 01 — a luminous plasma heart held in an intricate dark titanium gyroscopic cage." class="dossier__img" />
+        <div class="dossier__visual-top mono"><span>ARCHIVE PLATE / 001</span><span>2189</span></div>
+        <div class="dossier__visual-bottom mono"><span>HELIOS CORE 01</span><span>STELLAR SERIES / REV. 04</span></div>
+        <div class="dossier__visual-ring" aria-hidden="true"></div>
+      </div>
+      <div class="dossier__content">
+        <div class="eyebrow"><span class="eyebrow__no">HC</span><span class="eyebrow__line"></span><span class="eyebrow__label">STELLAR SERIES / REV. 04</span></div>
+        <h2 id="dossier-title">Helios <em>Core</em> 01</h2>
+        <p class="dossier__lede">The first star small enough to carry. Forty years of continuous burn in a vessel you could hold in two hands.</p>
+
+        <dl class="dossier__specs">
+          <div><dt class="mono">PEAK OUTPUT</dt><dd>8.6 <small>GW</small></dd></div>
+          <div><dt class="mono">CONTINUOUS BURN</dt><dd>40 <small>yrs</small></dd></div>
+          <div><dt class="mono">CORE MASS</dt><dd>2.4 <small>kg</small></dd></div>
+          <div><dt class="mono">PLASMA TEMP</dt><dd>12.4 <small>MK</small></dd></div>
+          <div><dt class="mono">He-3 FUEL</dt><dd>1.2 <small>g</small></dd></div>
+          <div><dt class="mono">CERTIFICATION</dt><dd>Tier I <small>crewed</small></dd></div>
+        </dl>
+
+        <div class="dossier__callouts">
+          <div class="eyebrow"><span class="eyebrow__no">06</span><span class="eyebrow__line"></span><span class="eyebrow__label">PARTS OF A SMALL SUN</span></div>
+          <ol>
+            <li><span class="mono">01</span><strong>Fusion lattice</strong><p>Nine magnetically tuned shells hold a 12.4 MK plasma steady at the centre.</p></li>
+            <li><span class="mono">02</span><strong>Adaptive gimbal</strong><p>Three counter-rotating rings sample local gravity 240 times a second.</p></li>
+            <li><span class="mono">03</span><strong>Photonic cap</strong><p>A sapphire crown turns stray radiation into a clean, steady beam.</p></li>
+            <li><span class="mono">04</span><strong>Containment shell</strong><p>Cold-forged titanium-ceramic, rated for nine-g launch and forty years of drift.</p></li>
+            <li><span class="mono">05</span><strong>He-3 inlet</strong><p>One sealed cartridge. No refuelling. No maintenance window. No noise.</p></li>
+            <li><span class="mono">06</span><strong>Cold-start cell</strong><p>A solid-state pilot cell wakes the core in under 90 seconds.</p></li>
+          </ol>
+        </div>
+
+        <div class="dossier__note">
+          <span class="mono">ALLOCATION</span>
+          <p>Helios Core 01 is produced in limited series and allocated by mission profile. Current lead time: 14 months.</p>
+        </div>
+
+        <div class="dossier__actions">
+          <button class="btn btn--primary" type="button" data-open-briefing data-topic="allocation">Request an allocation <span class="btn__icon"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-arrow"/></svg></span></button>
+          <button class="text-link text-link--light" type="button" data-close-dialog>Back to the story</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <noscript>
+    <div class="noscript-note">AETHER is an interactive WebGPU experience. Please enable JavaScript to see the full site.</div>
+  </noscript>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

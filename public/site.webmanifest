@@ -1,0 +1,18 @@
+{
+  "name": "AETHER Stellar Systems",
+  "short_name": "AETHER",
+  "description": "A sun you can carry. Portable stars for the long crossing — a work of science-fiction design fiction, imagined for 2189.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#050607",
+  "theme_color": "#050607",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
